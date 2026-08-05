@@ -126,6 +126,7 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 .track{background:var(--band);border:1px solid var(--rule);border-radius:4px;height:.75rem;overflow:hidden}
 .fill{display:block;height:100%}
 .g1 .fill{background:var(--navy)} .g1 .val{color:var(--navy)}
+.gf .fill{background:var(--amber)} .gf .val{color:var(--amber)}
 .g2 .fill{background:var(--teal)} .g2 .val{color:var(--teal)}
 .gap{height:.5rem}
 
@@ -433,8 +434,8 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 <!-- branch 1: fusion -->
 <path d="M748,166 C776,166 776,110 800,110" class="arrow gold" marker-end="url(#ah2g)"/>
 <rect x="806" y="82" width="150" height="56" rx="8" class="fuse"/>
-<text x="818" y="103" class="sm b">+ a second ranking</text>
-<text x="818" y="122" class="tiny">independent neural reranker</text>
+<text x="818" y="103" class="sm b">+ LSR + neural reranker</text>
+<text x="818" y="122" class="tiny">independent ranking · 0.4855</text>
 <path d="M960,110 L988,110" class="arrow gold" marker-end="url(#ah2g)"/>
 <rect x="994" y="82" width="152" height="56" rx="8" class="fuse"/>
 <text x="1006" y="102" class="tiny">RRF, k=1, equal weight</text>
@@ -453,12 +454,12 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 <path d="M1070,282 L1070,306" class="arrow teal" marker-end="url(#ah2t)"/>
 <rect x="806" y="300" width="340" height="56" rx="8" class="scale"/>
 <text x="818" y="321" class="sm b">+ Kimi K2.7 evidence</text>
-<text x="818" y="340" class="tiny">captions + concise visual claims</text>
+<text x="818" y="340" class="tiny">all claims · 3-run candidate union</text>
 <text x="1064" y="336" class="num tealn">0.5735</text>
 
-<text x="618" y="240" class="tiny">the Kimi branch</text>
-<text x="618" y="256" class="tiny">does not include</text>
-<text x="618" y="272" class="tiny">the rule chain</text>
+<text x="618" y="240" class="tiny">rules off + all claims</text>
+<text x="618" y="256" class="tiny">TL31B pool: 0.5483</text>
+<text x="618" y="272" class="tiny">+ candidate union: 0.5735</text>
 
 <defs>
   <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
@@ -467,7 +468,7 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 </defs>
 </svg>
 </figure>
-  <p class="note" style="margin-top:.65rem">The fusion branch includes the rule chain. The 0.5322&ndash;0.5735 branch is a separate evidence ablation without rules.</p>
+  <p class="note" style="margin-top:.65rem">The fusion branch combines the rule chain with an LSR + neural ranking. The teal branch has no v17 rule chain: all claims score 0.548339 on the TL31B pool, and 0.5735 after expanding to the three-run candidate union.</p>
 </div></section>
 
 <section id="rulebook"><div class="wrap">
@@ -622,10 +623,12 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   <div class="row g1"><div class="top"><span class="name">31B vision&ndash;language reranker</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
   <div class="row g1"><div class="top"><span class="name">+ rulebook on top</span><span class="val">0.4367</span></div><div class="track"><span class="fill" style="width:76.1%"></span></div></div>
   <div class="gap"></div>
-  <div class="row g2"><div class="top"><span class="name">Fused with a second ranking (RRF, k=1)</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
+  <div class="row gf"><div class="top"><span class="name">LSR + neural reranker</span><span class="val">0.4855</span></div><div class="track"><span class="fill" style="width:84.7%"></span></div></div>
+  <div class="row gf"><div class="top"><span class="name">Rule chain + LSR/neural ranking (RRF, k=1)</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
   <div class="row g2"><div class="top"><span class="name">Alex claims + Clare summary</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name">Keep Alex + Clare; append Kimi</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
-  <p class="note" style="margin-top:.9rem">Blue: rules on a fixed pipeline. Teal: separate runs that change the reranker or its evidence.</p>
+  <div class="row g2"><div class="top"><span class="name">Rules off + all claims (TL31B pool)</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name">+ three-run candidate union</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <p class="note" style="margin-top:.9rem">Blue: the frozen rule pipeline. Gold: LSR/neural ranking and submission-level fusion. Teal: 31B evidence runs; “rules off” excludes both the v17 rule chain and the cross-system candidate union.</p>
   </div>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">Evidence ablation</h2>
@@ -635,24 +638,50 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
     <div class="ab-row"><span class="ab-key">B</span><span class="ab-name">Replace both with Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
     <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name">Keep Alex + Clare and append Kimi</span><span class="ab-score">0.5735</span></div>
   </div>
-  <p class="note narrow" style="margin-top:.75rem">Replacement adds 0.0114 nDCG@10 over A. The additive setup adds 0.0413 over A and 0.0299 over replacement. These three runs do not include rule fusion; a paired Kimi + rules result has not been run.</p>
+  <p class="note narrow" style="margin-top:.75rem">All three evidence ablations use the same three-run candidate union. Replacement adds 0.0114 nDCG@10 over A; the additive setup adds 0.0413 over A and 0.0299 over replacement. With the union removed, C is the rules-off + all-claims result: 0.548339.</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">By query class</h2>
   <div class="figscroll"><table>
     <thead><tr><th>system</th><th>all</th><th>unbiased</th><th>biased</th><th>anomaly</th></tr></thead>
     <tbody>
       <tr><td>rule chain</td><td>0.4367</td><td>0.4192</td><td>0.4251</td><td>0.5067</td></tr>
-      <tr><td>neural reranker</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
-      <tr><td>RRF fusion (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
+      <tr><td>LSR + neural reranker</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
+      <tr><td>Rule chain + LSR/neural RRF (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
       <tr class="scale"><td>Alex claims + Clare summary</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
       <tr class="scale"><td>Kimi captions + claims only</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
-      <tr class="scale"><td>Alex + Clare + Kimi</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+      <tr class="scale"><td>Rules off + all claims (TL31B pool)</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
+      <tr class="scale"><td>All claims + three-run candidate union</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
     </tbody>
   </table></div>
   <p class="note" style="margin-top:.7rem">Anomaly queries are the ones about a camera going dark, being blocked, or otherwise misbehaving. Rules were tuned on a separate 31-query pilot, frozen, and applied unchanged here.</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">On fusing two rankings</h2>
-  <p class="narrow">The rule chain and the neural reranker agree on only 3.3 of their top-10 documents. One line of reciprocal rank fusion beats both. The usual default <code>k=60</code> makes it <em>worse</em> than either system alone (0.4621) &mdash; with two near-disjoint heads, fusion has to trust each system&rsquo;s own top ranks. <code>k=1</code> is what works, and it was picked by leave-one-query-out, not by peeking at the test scores.</p>
+  <p class="narrow">The rule chain and the LSR + neural reranker agree on only 3.3 of their top-10 documents. One line of reciprocal rank fusion beats both. The usual default <code>k=60</code> makes it <em>worse</em> than either system alone (0.4621) &mdash; with two near-disjoint heads, fusion has to trust each system&rsquo;s own top ranks. <code>k=1</code> is what works, and it was picked by leave-one-query-out, not by peeking at the test scores.</p>
+</div></section>
+
+<section id="rag"><div class="wrap">
+  <p class="kicker">Downstream RAG</p>
+  <h2>From ranked clips to cited reports</h2>
+  <p class="lede">We also evaluated cited report generation. Our best citation-first run reaches 0.373 CiteF1, above the previous non-oracle record and the best entry that receives gold clips.</p>
+
+  <div class="rag-metrics" aria-label="RAG headline metrics">
+    <div class="rag-metric"><b>0.373</b><span>our best CiteF1</span></div>
+    <div class="rag-metric"><b>0.334</b><span>best with oracle retrieval</span></div>
+    <div class="rag-metric"><b>0.174</b><span>previous non-oracle record</span></div>
+    <div class="rag-metric"><b>0.99</b><span>specificity</span></div>
+  </div>
+
+  <figure class="rag-figure">
+    <a href="assets/rag-results.pdf" aria-label="Open the RAG results as a full-resolution PDF">
+      <img src="assets/rag-results.webp" width="1920" height="1080" loading="lazy" alt="RAG results showing CiteF1 records and citation and information precision-recall planes">
+    </a>
+    <figcaption>Four in-house runs are shown on both planes: citation-first and balanced generation, each with and without upgraded evidence. Click the figure for the PDF.</figcaption>
+  </figure>
+
+  <div class="rag-note">
+    <div><h3>Report construction</h3><p>The retriever returns top-k once. Generation extracts cited atomic facts separately from each clip. A deterministic pass restores retrieval order, removes duplicates, and keeps each source citation. There is no second generation pass.</p></div>
+    <div><h3>How to read the plots</h3><p>Filled green points are citation-first runs; hollow points are balanced runs. A plus sign marks upgraded evidence. The same legend applies to the citation and information planes.</p></div>
+  </div>
 </div></section>
 
 <section id="rag"><div class="wrap">

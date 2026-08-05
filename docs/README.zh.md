@@ -26,14 +26,16 @@ nDCG@10，222 条查询，MultiVENT 2.0 raw（143,288 个视频块）。
 | + 视觉重排 | 0.3911 |
 | 31B 视觉语言重排器 | 0.4272 |
 | + 规则手册 | 0.4367 |
-| + 与另一支队伍的重排器做 RRF 融合（k=1） | 0.5171 |
+| LSR + neural reranker | 0.4855 |
+| rule chain + LSR/neural ranking（RRF, k=1） | 0.5171 |
 | Alex claims + Clare 摘要 | 0.5322 |
 | 两者都替换成 Kimi captions + claims | 0.5436 |
-| 保留 Alex + Clare，再追加 Kimi | 0.5735 |
+| rules off + all claims（TL31B 候选池） | 0.548339 |
+| all claims + 三路候选并集 | 0.5735 |
 
 规则是在 31 条查询的小规模试验上调好的，之后冻结，原封不动用到 222 条查询上。
 
-这组证据消融的结论是“叠加优于替换”：只用 Kimi 比 Alex/Clare 高 0.0114，三路证据都保留则高 0.0413。这几组都没有融合 rule chain；Kimi 与 rule layer 的交互尚未测量。
+三组 evidence ablation 使用同一份三路候选并集。只用 Kimi 比 Alex/Clare 高 0.0114，所有 evidence 都保留则高 0.0413。去掉跨系统候选并集后，rules-off + all-claims run 为 0.548339。
 
 ## 下游 RAG
 

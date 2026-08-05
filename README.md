@@ -24,14 +24,16 @@ nDCG@10 on 222 queries, MultiVENT 2.0 raw (143,288 clips).
 | + visual rerank | 0.3911 |
 | 31B VL reranker | 0.4272 |
 | + rulebook | 0.4367 |
-| + RRF fusion (k=1) with another team's reranker | 0.5171 |
+| LSR + neural reranker | 0.4855 |
+| rule chain + LSR/neural ranking (RRF, k=1) | 0.5171 |
 | Alex claims + Clare summary | 0.5322 |
 | replace both with Kimi captions + claims | 0.5436 |
-| keep Alex + Clare and append Kimi | 0.5735 |
+| rules off + all claims (TL31B pool) | 0.548339 |
+| all claims + three-run candidate union | 0.5735 |
 
 Rules were tuned on a 31-query pilot, frozen, and applied unchanged to the 222-query set.
 
-The evidence ablation is additive: Kimi-only evidence improves the Alex/Clare setup by 0.0114, while keeping all three sources improves it by 0.0413. These runs do not include rule fusion; Kimi's interaction with the rule layer has not yet been measured.
+The three evidence ablations use the same three-run candidate union. Kimi-only evidence improves the Alex/Clare setup by 0.0114, while keeping all sources improves it by 0.0413. Without the cross-system union, the rules-off + all-claims run is 0.548339.
 
 ## Downstream RAG
 
