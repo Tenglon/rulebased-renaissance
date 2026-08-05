@@ -90,6 +90,9 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 .chan-name{font-weight:700;font-size:1rem}
 .chan-by{font-size:.85rem;color:var(--muted)}
 .chan-len{margin-left:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.kimi-label{display:inline-flex;align-items:center;gap:.36em;vertical-align:middle}
+.kimi-logo{width:1.08em;height:1.08em;object-fit:cover;border-radius:.22em;vertical-align:-.16em;flex:none;margin-right:.28em}
+.kimi-label .kimi-logo{margin-right:0}
 .bar{height:5px;border-radius:3px;background:var(--rule);overflow:hidden;margin:.15rem 0 .7rem}
 .bar i{display:block;height:100%;border-radius:3px}
 .q{background:var(--code);border-left:3px solid var(--rule);padding:.6rem .8rem;border-radius:0 6px 6px 0;
@@ -97,6 +100,17 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
  white-space:pre-wrap;overflow-x:auto;color:var(--ink)}
 .verdict{font-size:.9rem;margin-top:.6rem}
 .hit{color:var(--green);font-weight:650} .miss{color:var(--rose);font-weight:650}
+.evidence-stats{font-size:.84rem;margin-top:.9rem}
+.evidence-stats th,.evidence-stats td{padding:.48rem .55rem}
+.evidence-stats th.kimi-col,.evidence-stats td.kimi-col{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.evidence-stats tbody tr:last-child td{font-weight:400}
+.evidence-triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1rem 0}
+.evidence-unit{border:1px solid var(--rule);border-radius:5px;background:var(--card);padding:.9rem 1rem}
+.evidence-unit.kimi{border-color:color-mix(in srgb,var(--teal) 50%,var(--rule));background:color-mix(in srgb,var(--teal) 5%,var(--card))}
+.evidence-unit h3{font-family:inherit;font-size:.92rem;margin:0 0 .45rem}
+.evidence-unit p{font-size:.87rem;line-height:1.55;margin:0;color:var(--muted)}
+.evidence-unit b{color:var(--ink)}
+@media (max-width:48rem){.evidence-triptych{grid-template-columns:1fr}.evidence-stats{font-size:.78rem}}
 
 /* retrieval example */
 .ex{border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin:.5rem 0 1.6rem;background:var(--card)}
@@ -453,7 +467,9 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 
 <path d="M1070,282 L1070,306" class="arrow teal" marker-end="url(#ah2t)"/>
 <rect x="806" y="300" width="340" height="56" rx="8" class="scale"/>
-<text x="818" y="321" class="sm b">+ Kimi K2.7 evidence</text>
+<!-- Kimi 官网 favicon，获取于 2026-08-05。 -->
+<image href="assets/kimi-logo.png" x="818" y="308" width="17" height="17"/>
+<text x="842" y="321" class="sm b">+ Kimi K2.7 evidence</text>
 <text x="818" y="340" class="tiny">all claims · 3-run candidate union</text>
 <text x="1064" y="336" class="num tealn">0.5735</text>
 
@@ -544,7 +560,7 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
 
   <div class="chan">
-    <div class="chan-top"><span class="chan-name">Kimi K2.7 claims</span><span class="chan-by">我们最新的通道 &middot; 16 帧，一次生成</span><span class="chan-len">765 字符 &middot; 8 条</span></div>
+    <div class="chan-top"><span class="chan-name kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi K2.7 claims</span><span class="chan-by">我们最新的通道 &middot; 16 帧，一次生成</span><span class="chan-len">765 字符 &middot; 8 条</span></div>
     <div class="bar"><i style="width:18%;background:var(--teal)"></i></div>
     <div class="q">2. The top-right timestamp reads "Sat 09-08-2025" and ranges from
    01:21:54 PM to 01:24:09 PM across the sequence.
@@ -554,6 +570,34 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
 
   <p class="note" style="margin-top:1.1rem">这些实验使用同一个冻结判官，只改变每个视频块提供的证据。</p>
+
+  <h3 style="margin-top:2.2rem">400 个随机抽取、三路对齐的视频块</h3>
+  <p class="narrow">三条通道不是同一段文字的不同改写，而是三种粒度：紧凑的事件身份、密集的画面事实和较长的叙事上下文。</p>
+  <div class="figscroll"><table class="evidence-stats" aria-label="400 个对齐视频块上的 evidence 通道统计">
+    <thead><tr><th>指标</th><th class="kimi-col"><span class="kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi 原子 claims</span></th><th>Alex 原子 claims</th><th>Clare summary 句子</th></tr></thead>
+    <tbody>
+      <tr><td>每个 chunk 的单元数，中位</td><td class="kimi-col">7（4&ndash;14）</td><td>50（3&ndash;134）</td><td>22（4&ndash;446）*</td></tr>
+      <tr><td>每单元字符数，中位</td><td class="kimi-col">81</td><td>81</td><td>86</td></tr>
+      <tr><td>每个 chunk 的字符数，中位</td><td class="kimi-col">567</td><td>3,975</td><td>2,028</td></tr>
+      <tr><td>含数字的单元</td><td class="kimi-col">19.7%</td><td>25.1%</td><td>11.3%</td></tr>
+      <tr><td>含专有名词的单元</td><td class="kimi-col">35.2%</td><td>20.0%</td><td>40.5%</td></tr>
+      <tr><td>地理模式</td><td class="kimi-col">6.5%</td><td>1.7%</td><td>8.2%</td></tr>
+      <tr><td>月份名</td><td class="kimi-col">4.0%</td><td>1.4%</td><td>1.2%</td></tr>
+      <tr><td>至少含一个专名的 chunk</td><td class="kimi-col">86.5%</td><td>89.5%</td><td>99.2%</td></tr>
+      <tr><td>含不确定措辞的单元</td><td class="kimi-col">5.0%</td><td>10.3%</td><td>9.7%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:.65rem"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">* Clare 的原生产物是 summary，不是 claim list；这里按句切分成可比单元。少量重复生成造成了 446 句的长尾。Kimi 独立的 <code>region</code> 字段未计入，而 Clare 的地理段落仍在 summary 内，因此地理比例并非完全等口径。</p>
+
+  <h3 style="margin-top:2.2rem">同一段视频，三种视角</h3>
+  <p class="narrow">一段首尔花卉市场火灾的新闻视频，把三者的分工表现得很清楚。</p>
+  <div class="evidence-triptych">
+    <article class="evidence-unit kimi"><h3><span class="kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi</span> &middot; 事件身份</h3><p>给出火灾地点、约 <b>2.7 亿韩元</b>损失、<b>Yonhap News TV</b>，以及 <b>05:40&ndash;05:41</b> 的播出时间。</p></article>
+    <article class="evidence-unit"><h3>Alex &middot; 画面事实地板</h3><p>描述女主播、红色西装外套、领夹麦克风和蓝白色演播室背景。</p></article>
+    <article class="evidence-unit"><h3>Clare &middot; 叙事上下文</h3><p>描述江南区花卉农场约晚 8 点起火、一个半小时后扑灭、无人受伤且损失严重。</p></article>
+  </div>
+  <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>不是彼此改写：</b>Kimi&rarr;Alex 的规范化完全匹配率为 0.07%，Kimi&rarr;Clare 为 0.11%，Clare&rarr;Alex 为 0%。token Jaccard &ge; 0.5 时，对应比例为 6.61%、2.65% 和 1.36%。</p>
+  <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>相同编码器的单通道检索：</b>Clare summaries 为 0.3725 nDCG@10 / 0.6454 R@100；Alex claims 为 0.3441 / 0.5588。长叙事和密集画面清单都有价值，紧凑的 Kimi 通道补的是另一类证据。</p>
 </div></section>
 
 <section id="examples"><div class="wrap">
@@ -620,23 +664,23 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   <div class="narrow">
   <div class="row g1"><div class="top"><span class="name">稠密检索基线</span><span class="val">0.3465</span></div><div class="track"><span class="fill" style="width:60.4%"></span></div></div>
   <div class="row g1"><div class="top"><span class="name">+ 视觉重排</span><span class="val">0.3911</span></div><div class="track"><span class="fill" style="width:68.2%"></span></div></div>
-  <div class="row g1"><div class="top"><span class="name">31B 视觉语言重排器</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">Visual Generative Retriever</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
   <div class="row g1"><div class="top"><span class="name">+ 叠上规则手册</span><span class="val">0.4367</span></div><div class="track"><span class="fill" style="width:76.1%"></span></div></div>
   <div class="gap"></div>
   <div class="row gf"><div class="top"><span class="name">LSR + neural reranker</span><span class="val">0.4855</span></div><div class="track"><span class="fill" style="width:84.7%"></span></div></div>
   <div class="row gf"><div class="top"><span class="name">Rule chain + LSR/neural ranking（RRF, k=1）</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
   <div class="row g2"><div class="top"><span class="name">Alex claims + Clare 摘要</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name">Rules off + all claims（TL31B 候选池）</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name">+ 三路候选并集</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims（TL31B 候选池）</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">+ 三路候选并集</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
   <p class="note" style="margin-top:.9rem">蓝色：冻结的规则流水线。金色：LSR/neural ranking 与提交级融合。青色：31B evidence 实验；“rules off” 同时排除 v17 rule chain 和跨系统候选并集。</p>
   </div>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">证据消融</h2>
-  <p class="narrow">Kimi 最适合作为一条新增证据通道，而不是替换已有证据。</p>
+  <p class="narrow"><span class="kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi</span> 最适合作为一条新增证据通道，而不是替换已有证据。</p>
   <div class="ablation narrow" aria-label="证据消融的 nDCG@10 结果">
     <div class="ab-row"><span class="ab-key">A</span><span class="ab-name">Alex claims + Clare 摘要</span><span class="ab-score">0.5322</span></div>
-    <div class="ab-row"><span class="ab-key">B</span><span class="ab-name">两者都替换成 Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
-    <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name">保留 Alex + Clare，再追加 Kimi</span><span class="ab-score">0.5735</span></div>
+    <div class="ab-row"><span class="ab-key">B</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">两者都替换成 Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
+    <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">保留 Alex + Clare，再追加 Kimi</span><span class="ab-score">0.5735</span></div>
   </div>
   <p class="note narrow" style="margin-top:.75rem">三组 evidence ablation 使用同一份三路候选并集。替换方案比 A 高 0.0114；叠加方案比 A 高 0.0413，也比替换方案高 0.0299。去掉候选并集后，C 对应的 rules-off + all-claims 结果为 0.548339。</p>
 
@@ -648,40 +692,15 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
       <tr><td>LSR + neural reranker</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
       <tr><td>Rule chain + LSR/neural RRF (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
       <tr class="scale"><td>Alex claims + Clare 摘要</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
-      <tr class="scale"><td>只用 Kimi captions + claims</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
-      <tr class="scale"><td>Rules off + all claims（TL31B 候选池）</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
-      <tr class="scale"><td>All claims + 三路候选并集</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="">只用 Kimi captions + claims</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims（TL31B 候选池）</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + 三路候选并集</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
     </tbody>
   </table></div>
   <p class="note" style="margin-top:.7rem">anomaly 类查询问的是摄像头黑屏、被遮挡或其他异常。规则是在另一批 31 条查询的小试验上调好的，冻结后原样用在这里。</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">关于融合两份排序</h2>
   <p class="narrow">规则链和 LSR + neural reranker 的 top-10 只重合 3.3 个文档。一行 reciprocal rank fusion 就同时超过两者。常用的默认 <code>k=60</code> 反而<em>比任一单跑还差</em>（0.4621）—— 两个头部几乎不相交时，融合必须信任各自的最靠前排名。<code>k=1</code> 才有用，而且是用留一法选出来的，不是在测试分数上挑的。</p>
-</div></section>
-
-<section id="rag"><div class="wrap">
-  <p class="kicker">下游 RAG</p>
-  <h2>从检索结果到带引用的报告</h2>
-  <p class="lede">我们也评测了带引用报告生成。citation-first 的最佳结果达到 0.373 CiteF1，超过此前的 non-oracle 纪录，也超过直接获得 gold clips 的最佳系统。</p>
-
-  <div class="rag-metrics" aria-label="RAG 主要指标">
-    <div class="rag-metric"><b>0.373</b><span>我们的最高 CiteF1</span></div>
-    <div class="rag-metric"><b>0.334</b><span>Oracle Retriever 最佳结果</span></div>
-    <div class="rag-metric"><b>0.174</b><span>此前 non-oracle 纪录</span></div>
-    <div class="rag-metric"><b>0.99</b><span>Specificity</span></div>
-  </div>
-
-  <figure class="rag-figure">
-    <a href="assets/rag-results.pdf" aria-label="打开高清 PDF 版 RAG 结果图">
-      <img src="assets/rag-results.webp" width="1920" height="1080" loading="lazy" alt="RAG 结果图：CiteF1 排名、引用与信息的 precision-recall 平面">
-    </a>
-    <figcaption>两个平面都画出了四个内部结果：citation-first 与 balanced 各两组，其中加号表示升级后的 evidence。点击图片可打开 PDF。</figcaption>
-  </figure>
-
-  <div class="rag-note">
-    <div><h3>报告怎样生成</h3><p>检索器一次返回 top-k。生成模型分别从每个视频块中提取带引用的原子事实；随后按检索顺序排列、去重，并保留每条事实的来源引用。这里没有第二次 report rewrite。</p></div>
-    <div><h3>图怎样读</h3><p>实心绿点是 citation-first，空心绿点是 balanced；加号表示 evidence 升级。Citation 和 Information 两个平面共用同一套 legend。</p></div>
-  </div>
 </div></section>
 
 <section id="rag"><div class="wrap">
