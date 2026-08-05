@@ -90,6 +90,9 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 .chan-name{font-weight:700;font-size:1rem}
 .chan-by{font-size:.85rem;color:var(--muted)}
 .chan-len{margin-left:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.kimi-label{display:inline-flex;align-items:center;gap:.36em;vertical-align:middle}
+.kimi-logo{width:1.08em;height:1.08em;object-fit:cover;border-radius:.22em;vertical-align:-.16em;flex:none;margin-right:.28em}
+.kimi-label .kimi-logo{margin-right:0}
 .bar{height:5px;border-radius:3px;background:var(--rule);overflow:hidden;margin:.15rem 0 .7rem}
 .bar i{display:block;height:100%;border-radius:3px}
 .q{background:var(--code);border-left:3px solid var(--rule);padding:.6rem .8rem;border-radius:0 6px 6px 0;
@@ -97,6 +100,17 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
  white-space:pre-wrap;overflow-x:auto;color:var(--ink)}
 .verdict{font-size:.9rem;margin-top:.6rem}
 .hit{color:var(--green);font-weight:650} .miss{color:var(--rose);font-weight:650}
+.evidence-stats{font-size:.84rem;margin-top:.9rem}
+.evidence-stats th,.evidence-stats td{padding:.48rem .55rem}
+.evidence-stats th.kimi-col,.evidence-stats td.kimi-col{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.evidence-stats tbody tr:last-child td{font-weight:400}
+.evidence-triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1rem 0}
+.evidence-unit{border:1px solid var(--rule);border-radius:5px;background:var(--card);padding:.9rem 1rem}
+.evidence-unit.kimi{border-color:color-mix(in srgb,var(--teal) 50%,var(--rule));background:color-mix(in srgb,var(--teal) 5%,var(--card))}
+.evidence-unit h3{font-family:inherit;font-size:.92rem;margin:0 0 .45rem}
+.evidence-unit p{font-size:.87rem;line-height:1.55;margin:0;color:var(--muted)}
+.evidence-unit b{color:var(--ink)}
+@media (max-width:48rem){.evidence-triptych{grid-template-columns:1fr}.evidence-stats{font-size:.78rem}}
 
 /* retrieval example */
 .ex{border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin:.5rem 0 1.6rem;background:var(--card)}
@@ -453,7 +467,9 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 
 <path d="M1070,282 L1070,306" class="arrow teal" marker-end="url(#ah2t)"/>
 <rect x="806" y="300" width="340" height="56" rx="8" class="scale"/>
-<text x="818" y="321" class="sm b">+ Kimi K2.7 evidence</text>
+<!-- Official Kimi favicon, retrieved from kimi.com on 2026-08-05. -->
+<image href="assets/kimi-logo.png" x="818" y="308" width="17" height="17"/>
+<text x="842" y="321" class="sm b">+ Kimi K2.7 evidence</text>
 <text x="818" y="340" class="tiny">all claims · 3-run candidate union</text>
 <text x="1064" y="336" class="num tealn">0.5735</text>
 
@@ -544,7 +560,7 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
 
   <div class="chan">
-    <div class="chan-top"><span class="chan-name">Kimi K2.7 claims</span><span class="chan-by">our newest channel &middot; 16 frames, one pass</span><span class="chan-len">765 characters &middot; 8 claims</span></div>
+    <div class="chan-top"><span class="chan-name kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi K2.7 claims</span><span class="chan-by">our newest channel &middot; 16 frames, one pass</span><span class="chan-len">765 characters &middot; 8 claims</span></div>
     <div class="bar"><i style="width:18%;background:var(--teal)"></i></div>
     <div class="q">2. The top-right timestamp reads "Sat 09-08-2025" and ranges from
    01:21:54 PM to 01:24:09 PM across the sequence.
@@ -554,6 +570,34 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
 
   <p class="note" style="margin-top:1.1rem">The judge is frozen across these runs. Only the evidence supplied for each clip changes.</p>
+
+  <h3 style="margin-top:2.2rem">Across 400 randomly sampled, aligned chunks</h3>
+  <p class="narrow">The three channels are not different phrasings of the same text. They operate at different granularity: compact event identity, dense visual facts, and narrative context.</p>
+  <div class="figscroll"><table class="evidence-stats" aria-label="Evidence-channel statistics over 400 aligned video chunks">
+    <thead><tr><th>metric</th><th class="kimi-col"><span class="kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi atomic claims</span></th><th>Alex atomic claims</th><th>Clare summary sentences</th></tr></thead>
+    <tbody>
+      <tr><td>Units per chunk, median</td><td class="kimi-col">7 (4&ndash;14)</td><td>50 (3&ndash;134)</td><td>22 (4&ndash;446)*</td></tr>
+      <tr><td>Characters per unit, median</td><td class="kimi-col">81</td><td>81</td><td>86</td></tr>
+      <tr><td>Characters per chunk, median</td><td class="kimi-col">567</td><td>3,975</td><td>2,028</td></tr>
+      <tr><td>Units containing digits</td><td class="kimi-col">19.7%</td><td>25.1%</td><td>11.3%</td></tr>
+      <tr><td>Units containing proper nouns</td><td class="kimi-col">35.2%</td><td>20.0%</td><td>40.5%</td></tr>
+      <tr><td>Geographic pattern</td><td class="kimi-col">6.5%</td><td>1.7%</td><td>8.2%</td></tr>
+      <tr><td>Month name</td><td class="kimi-col">4.0%</td><td>1.4%</td><td>1.2%</td></tr>
+      <tr><td>Chunks with at least one proper noun</td><td class="kimi-col">86.5%</td><td>89.5%</td><td>99.2%</td></tr>
+      <tr><td>Units containing uncertainty language</td><td class="kimi-col">5.0%</td><td>10.3%</td><td>9.7%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:.65rem"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">* Clare produces a summary, not a claim list; sentences are used here as comparable units. A few repetitive generations create the 446-sentence tail. Kimi&rsquo;s separate <code>region</code> field is excluded, while Clare&rsquo;s geographic section remains inside her summary, so the geographic rates are not perfectly matched.</p>
+
+  <h3 style="margin-top:2.2rem">Same clip, three distinct views</h3>
+  <p class="narrow">A news clip about a flower-market fire in Seoul makes the division of labor unusually clear.</p>
+  <div class="evidence-triptych">
+    <article class="evidence-unit kimi"><h3><span class="kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi</span> &middot; event identity</h3><p>Names the fire location, <b>KRW 270 million</b> in damage, <b>Yonhap News TV</b>, and the <b>05:40&ndash;05:41</b> broadcast time.</p></article>
+    <article class="evidence-unit"><h3>Alex &middot; visual floor</h3><p>Describes the female anchor, red blazer, lapel microphone, and blue-and-white studio background.</p></article>
+    <article class="evidence-unit"><h3>Clare &middot; narrative context</h3><p>Describes a Gangnam flower-farm fire around 8 p.m., extinguished after 1.5 hours, with no injuries and extensive damage.</p></article>
+  </div>
+  <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>Not rewrites:</b> exact normalized overlap is 0.07% from Kimi to Alex, 0.11% from Kimi to Clare, and 0% from Clare to Alex. At token Jaccard &ge; 0.5, the corresponding rates are 6.61%, 2.65%, and 1.36%.</p>
+  <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>Single-channel retrieval, same encoder:</b> Clare summaries reach 0.3725 nDCG@10 / 0.6454 R@100; Alex claims reach 0.3441 / 0.5588. The longer narrative and the dense visual list are both useful; the compact Kimi channel adds a different kind of evidence.</p>
 </div></section>
 
 <section id="examples"><div class="wrap">
@@ -620,23 +664,23 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   <div class="narrow">
   <div class="row g1"><div class="top"><span class="name">Dense retrieval baseline</span><span class="val">0.3465</span></div><div class="track"><span class="fill" style="width:60.4%"></span></div></div>
   <div class="row g1"><div class="top"><span class="name">+ visual rerank</span><span class="val">0.3911</span></div><div class="track"><span class="fill" style="width:68.2%"></span></div></div>
-  <div class="row g1"><div class="top"><span class="name">31B vision&ndash;language reranker</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">Visual Generative Retriever</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
   <div class="row g1"><div class="top"><span class="name">+ rulebook on top</span><span class="val">0.4367</span></div><div class="track"><span class="fill" style="width:76.1%"></span></div></div>
   <div class="gap"></div>
   <div class="row gf"><div class="top"><span class="name">LSR + neural reranker</span><span class="val">0.4855</span></div><div class="track"><span class="fill" style="width:84.7%"></span></div></div>
   <div class="row gf"><div class="top"><span class="name">Rule chain + LSR/neural ranking (RRF, k=1)</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
   <div class="row g2"><div class="top"><span class="name">Alex claims + Clare summary</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name">Rules off + all claims (TL31B pool)</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name">+ three-run candidate union</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims (TL31B pool)</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">+ three-run candidate union</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
   <p class="note" style="margin-top:.9rem">Blue: the frozen rule pipeline. Gold: LSR/neural ranking and submission-level fusion. Teal: 31B evidence runs; “rules off” excludes both the v17 rule chain and the cross-system candidate union.</p>
   </div>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">Evidence ablation</h2>
-  <p class="narrow">Kimi helps most as an additional view of the clip, not as a replacement for the existing evidence.</p>
+  <p class="narrow"><span class="kimi-label"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi</span> helps most as an additional view of the clip, not as a replacement for the existing evidence.</p>
   <div class="ablation narrow" aria-label="Evidence ablation on nDCG at 10">
     <div class="ab-row"><span class="ab-key">A</span><span class="ab-name">Alex claims + Clare summary</span><span class="ab-score">0.5322</span></div>
-    <div class="ab-row"><span class="ab-key">B</span><span class="ab-name">Replace both with Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
-    <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name">Keep Alex + Clare and append Kimi</span><span class="ab-score">0.5735</span></div>
+    <div class="ab-row"><span class="ab-key">B</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Replace both with Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
+    <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Keep Alex + Clare and append Kimi</span><span class="ab-score">0.5735</span></div>
   </div>
   <p class="note narrow" style="margin-top:.75rem">All three evidence ablations use the same three-run candidate union. Replacement adds 0.0114 nDCG@10 over A; the additive setup adds 0.0413 over A and 0.0299 over replacement. With the union removed, C is the rules-off + all-claims result: 0.548339.</p>
 
@@ -648,40 +692,15 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
       <tr><td>LSR + neural reranker</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
       <tr><td>Rule chain + LSR/neural RRF (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
       <tr class="scale"><td>Alex claims + Clare summary</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
-      <tr class="scale"><td>Kimi captions + claims only</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
-      <tr class="scale"><td>Rules off + all claims (TL31B pool)</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
-      <tr class="scale"><td>All claims + three-run candidate union</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi captions + claims only</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims (TL31B pool)</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + three-run candidate union</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
     </tbody>
   </table></div>
   <p class="note" style="margin-top:.7rem">Anomaly queries are the ones about a camera going dark, being blocked, or otherwise misbehaving. Rules were tuned on a separate 31-query pilot, frozen, and applied unchanged here.</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">On fusing two rankings</h2>
   <p class="narrow">The rule chain and the LSR + neural reranker agree on only 3.3 of their top-10 documents. One line of reciprocal rank fusion beats both. The usual default <code>k=60</code> makes it <em>worse</em> than either system alone (0.4621) &mdash; with two near-disjoint heads, fusion has to trust each system&rsquo;s own top ranks. <code>k=1</code> is what works, and it was picked by leave-one-query-out, not by peeking at the test scores.</p>
-</div></section>
-
-<section id="rag"><div class="wrap">
-  <p class="kicker">Downstream RAG</p>
-  <h2>From ranked clips to cited reports</h2>
-  <p class="lede">We also evaluated cited report generation. Our best citation-first run reaches 0.373 CiteF1, above the previous non-oracle record and the best entry that receives gold clips.</p>
-
-  <div class="rag-metrics" aria-label="RAG headline metrics">
-    <div class="rag-metric"><b>0.373</b><span>our best CiteF1</span></div>
-    <div class="rag-metric"><b>0.334</b><span>best with oracle retrieval</span></div>
-    <div class="rag-metric"><b>0.174</b><span>previous non-oracle record</span></div>
-    <div class="rag-metric"><b>0.99</b><span>specificity</span></div>
-  </div>
-
-  <figure class="rag-figure">
-    <a href="assets/rag-results.pdf" aria-label="Open the RAG results as a full-resolution PDF">
-      <img src="assets/rag-results.webp" width="1920" height="1080" loading="lazy" alt="RAG results showing CiteF1 records and citation and information precision-recall planes">
-    </a>
-    <figcaption>Four in-house runs are shown on both planes: citation-first and balanced generation, each with and without upgraded evidence. Click the figure for the PDF.</figcaption>
-  </figure>
-
-  <div class="rag-note">
-    <div><h3>Report construction</h3><p>The retriever returns top-k once. Generation extracts cited atomic facts separately from each clip. A deterministic pass restores retrieval order, removes duplicates, and keeps each source citation. There is no second generation pass.</p></div>
-    <div><h3>How to read the plots</h3><p>Filled green points are citation-first runs; hollow points are balanced runs. A plus sign marks upgraded evidence. The same legend applies to the citation and information planes.</p></div>
-  </div>
 </div></section>
 
 <section id="rag"><div class="wrap">
