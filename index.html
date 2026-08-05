@@ -470,12 +470,12 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 <!-- Official Kimi favicon, retrieved from kimi.com on 2026-08-05. -->
 <image href="assets/kimi-logo.png" x="818" y="308" width="17" height="17"/>
 <text x="842" y="321" class="sm b">+ Kimi K2.7 evidence</text>
-<text x="818" y="340" class="tiny">all claims · 3-run candidate union</text>
+<text x="818" y="340" class="tiny">all claims + rules</text>
 <text x="1064" y="336" class="num tealn">0.5735</text>
 
 <text x="618" y="240" class="tiny">rules off + all claims</text>
 <text x="618" y="256" class="tiny">TL31B pool: 0.5483</text>
-<text x="618" y="272" class="tiny">+ candidate union: 0.5735</text>
+<text x="618" y="272" class="tiny">+ rules: 0.5735</text>
 
 <defs>
   <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
@@ -484,7 +484,7 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 </defs>
 </svg>
 </figure>
-  <p class="note" style="margin-top:.65rem">The fusion branch combines the rule chain with an LSR + neural ranking. The teal branch has no v17 rule chain: all claims score 0.548339 on the TL31B pool, and 0.5735 after expanding to the three-run candidate union.</p>
+  <p class="note" style="margin-top:.65rem">The fusion branch combines the rule chain with an LSR + neural ranking. With all claims, turning rules off gives 0.548339; enabling rules gives 0.5735.</p>
 </div></section>
 
 <section id="rulebook"><div class="wrap">
@@ -671,8 +671,8 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   <div class="row gf"><div class="top"><span class="name">Rule chain + LSR/neural ranking (RRF, k=1)</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
   <div class="row g2"><div class="top"><span class="name">Alex claims + Clare summary</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
   <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims (TL31B pool)</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">+ three-run candidate union</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
-  <p class="note" style="margin-top:.9rem">Blue: the frozen rule pipeline. Gold: LSR/neural ranking and submission-level fusion. Teal: 31B evidence runs; “rules off” excludes both the v17 rule chain and the cross-system candidate union.</p>
+  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + rules</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <p class="note" style="margin-top:.9rem">Blue: the frozen rule pipeline. Gold: LSR/neural ranking and submission-level fusion. Teal: 31B evidence runs, shown with rules off and on.</p>
   </div>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">Evidence ablation</h2>
@@ -682,7 +682,7 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
     <div class="ab-row"><span class="ab-key">B</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Replace both with Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
     <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Keep Alex + Clare and append Kimi</span><span class="ab-score">0.5735</span></div>
   </div>
-  <p class="note narrow" style="margin-top:.75rem">All three evidence ablations use the same three-run candidate union. Replacement adds 0.0114 nDCG@10 over A; the additive setup adds 0.0413 over A and 0.0299 over replacement. With the union removed, C is the rules-off + all-claims result: 0.548339.</p>
+  <p class="note narrow" style="margin-top:.75rem">All three evidence ablations use the same rule fusion. Replacement adds 0.0114 nDCG@10 over A; the additive setup adds 0.0413 over A and 0.0299 over replacement. With rules off, C scores 0.548339.</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">By query class</h2>
   <div class="figscroll"><table>
@@ -694,7 +694,7 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
       <tr class="scale"><td>Alex claims + Clare summary</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
       <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="">Kimi captions + claims only</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
       <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims (TL31B pool)</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
-      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + three-run candidate union</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + rules</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
     </tbody>
   </table></div>
   <p class="note" style="margin-top:.7rem">Anomaly queries are the ones about a camera going dark, being blocked, or otherwise misbehaving. Rules were tuned on a separate 31-query pilot, frozen, and applied unchanged here.</p>

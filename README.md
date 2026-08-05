@@ -29,11 +29,11 @@ nDCG@10 on 222 queries, MultiVENT 2.0 raw (143,288 clips).
 | Alex claims + Clare summary | 0.5322 |
 | replace both with Kimi captions + claims | 0.5436 |
 | rules off + all claims (TL31B pool) | 0.548339 |
-| all claims + three-run candidate union | 0.5735 |
+| all claims + rules | 0.5735 |
 
 Rules were tuned on a 31-query pilot, frozen, and applied unchanged to the 222-query set.
 
-The three evidence ablations use the same three-run candidate union. Kimi-only evidence improves the Alex/Clare setup by 0.0114, while keeping all sources improves it by 0.0413. Without the cross-system union, the rules-off + all-claims run is 0.548339.
+The three evidence ablations use the same rule fusion. Kimi-only evidence improves the Alex/Clare setup by 0.0114, while keeping all sources improves it by 0.0413. With rules off, the all-claims run is 0.548339.
 
 ## Downstream RAG
 
