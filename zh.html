@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>规则检索器的文艺复兴</title>
+<title>Rules-Based Reranker at Scale</title>
 <meta name="description" content="面向 MultiVENT 2.0 的查询级规则手册、事件视频检索与带引用报告生成：222 条查询，143,288 个视频块，nDCG@10 0.5735，CiteF1 0.373。">
-<meta property="og:title" content="The Renaissance of the Rule-Based Retriever">
+<meta property="og:title" content="Rules-Based Reranker at Scale">
 <meta property="og:description" content="显式规则能给 31B 神经重排器带来什么，以及如何从检索结果生成带引用的报告。">
 <meta property="og:image" content="https://tenglon.github.io/rulebased-renaissance/poster.png">
 <style>
@@ -235,7 +235,7 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 <div class="wrap" id="top">
 <header>
   <p class="edition">SCALE 2026 &middot; MultiVENT 2.0</p>
-  <h1>规则检索器的文艺复兴</h1>
+  <h1>Rules-Based Reranker at Scale</h1>
   <p class="sub">在 31B 神经重排器之上，显式规则还能加什么</p>
   <p class="authors">Teng Long</p>
   <p class="affil">阿姆斯特丹大学 &middot; SCALE 2026 workshop 的工作</p>
@@ -470,12 +470,12 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 <!-- Kimi 官网 favicon，获取于 2026-08-05。 -->
 <image href="assets/kimi-logo.png" x="818" y="308" width="17" height="17"/>
 <text x="842" y="321" class="sm b">+ Kimi K2.7 evidence</text>
-<text x="818" y="340" class="tiny">all claims + rules</text>
+<text x="818" y="340" class="tiny">all claims + rules*</text>
 <text x="1064" y="336" class="num tealn">0.5735</text>
 
 <text x="618" y="240" class="tiny">rules off + all claims</text>
 <text x="618" y="256" class="tiny">TL31B pool: 0.5483</text>
-<text x="618" y="272" class="tiny">+ rules: 0.5735</text>
+<text x="618" y="272" class="tiny">+ rules*: 0.5735</text>
 
 <defs>
   <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
@@ -484,7 +484,7 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 </defs>
 </svg>
 </figure>
-  <p class="note" style="margin-top:.65rem">融合分支把 rule chain 与 LSR + neural ranking 合并。使用 all claims 时，关闭 rules 为 0.548339，启用 rules 为 0.5735。</p>
+  <p class="note" style="margin-top:.65rem">融合分支把 rule chain 与 LSR + neural ranking 合并。使用 all claims 时，关闭 rules 为 0.5483，启用 rules 为 0.5735。<b>* different rules.</b></p>
 </div></section>
 
 <section id="rulebook"><div class="wrap">
@@ -670,9 +670,9 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   <div class="row gf"><div class="top"><span class="name">LSR + neural reranker</span><span class="val">0.4855</span></div><div class="track"><span class="fill" style="width:84.7%"></span></div></div>
   <div class="row gf"><div class="top"><span class="name">Rule chain + LSR/neural ranking（RRF, k=1）</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
   <div class="row g2"><div class="top"><span class="name">Alex claims + Clare 摘要</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims（TL31B 候选池）</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + rules</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
-  <p class="note" style="margin-top:.9rem">蓝色：冻结的规则流水线。金色：LSR/neural ranking 与提交级融合。青色：31B evidence 实验，对比 rules 关闭与启用。</p>
+  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims（TL31B 候选池）</span><span class="val">0.5483</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + rules*</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <p class="note" style="margin-top:.9rem">蓝色：冻结的规则流水线。金色：LSR/neural ranking 与提交级融合。青色：31B evidence 实验，对比 rules 关闭与启用。<b>* different rules.</b></p>
   </div>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">证据消融</h2>
@@ -682,7 +682,7 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
     <div class="ab-row"><span class="ab-key">B</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">两者都替换成 Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
     <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name"><img class="kimi-logo" src="assets/kimi-logo.png" alt="">保留 Alex + Clare，再追加 Kimi</span><span class="ab-score">0.5735</span></div>
   </div>
-  <p class="note narrow" style="margin-top:.75rem">三组 evidence ablation 使用相同的 rule fusion。替换方案比 A 高 0.0114；叠加方案比 A 高 0.0413，也比替换方案高 0.0299。关闭 rules 后，C 为 0.548339。</p>
+  <p class="note narrow" style="margin-top:.75rem">三组 evidence ablation 使用相同的 rule fusion。替换方案比 A 高 0.0114；叠加方案比 A 高 0.0413，也比替换方案高 0.0299。关闭 rules 后，C 为 0.5483。</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">按查询类别</h2>
   <div class="figscroll"><table>
@@ -694,7 +694,7 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
       <tr class="scale"><td>Alex claims + Clare 摘要</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
       <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="">只用 Kimi captions + claims</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
       <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">Rules off + all claims（TL31B 候选池）</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
-      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + rules</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+      <tr class="scale"><td><img class="kimi-logo" src="assets/kimi-logo.png" alt="Kimi">All claims + rules*</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
     </tbody>
   </table></div>
   <p class="note" style="margin-top:.7rem">anomaly 类查询问的是摄像头黑屏、被遮挡或其他异常。规则是在另一批 31 条查询的小试验上调好的，冻结后原样用在这里。</p>
