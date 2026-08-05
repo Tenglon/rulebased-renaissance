@@ -4,16 +4,196 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Renaissance of the Rule-Based Retriever</title>
+<meta name="description" content="Per-query rulebooks written by a frontier LLM and executed by small frozen models on top of a 31B vision-language reranker. Event-centric video retrieval on MultiVENT 2.0, 222 queries, nDCG@10.">
 <style>
-body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:720px;margin:8vh auto;padding:0 24px;color:#1c1917}
-h1{color:#002060} .accent{color:#b45309;font-weight:600}
-a{color:#002060}
+:root{
+  --bg:#ffffff;
+  --ink:#1C1917;
+  --muted:#57534E;
+  --navy:#002060;
+  --teal:#0F766E;
+  --amber:#B45309;
+  --cream:#EEF2F8;
+  --rule:#DCE2EC;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171B;
+    --ink:#E4E2DF;
+    --muted:#A5A29D;
+    --navy:#7BA3E0;
+    --teal:#39C7B4;
+    --amber:#E0973F;
+    --cream:#22262D;
+    --rule:#2E333B;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:17px;
+  line-height:1.65;
+}
+main{max-width:44rem;margin:0 auto;padding:3.5rem 1.5rem 4rem}
+@media (max-width:34rem){
+  main{padding:2.5rem 1.15rem 3rem}
+  body{font-size:16px}
+}
+h1{
+  font-size:1.95rem;
+  line-height:1.2;
+  letter-spacing:-0.015em;
+  margin:0 0 .4rem;
+  color:var(--navy);
+  font-weight:700;
+}
+.sub{margin:0 0 .9rem;font-size:1.05rem;color:var(--amber);font-weight:600;line-height:1.35}
+.byline{margin:0;color:var(--muted);font-size:.92rem}
+h2{
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  color:var(--muted);
+  font-weight:700;
+  margin:2.9rem 0 .8rem;
+  padding-bottom:.35rem;
+  border-bottom:1px solid var(--rule);
+}
+p{margin:0 0 1rem}
+p:last-child{margin-bottom:0}
+a{color:var(--navy);text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:2px}
+a:hover{color:var(--amber)}
+.lead{font-size:1.06rem}
+.kw{color:var(--amber);font-weight:600}
+.note{color:var(--muted);font-size:.93rem}
+
+.facts{
+  display:flex;flex-wrap:wrap;gap:1rem 1.8rem;
+  background:var(--cream);
+  padding:1rem 1.15rem;border-radius:6px;
+  margin:0 0 .9rem;
+}
+.facts dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.facts dd{margin:.1rem 0 0;font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+.row{margin:0 0 .85rem}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.22rem}
+.row .name{font-size:.94rem;line-height:1.3}
+.row .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:.94rem}
+.track{background:var(--cream);border-radius:3px;height:.7rem;overflow:hidden}
+.fill{display:block;height:100%;border-radius:3px}
+.g1 .fill{background:var(--navy)}
+.g1 .val{color:var(--navy)}
+.g2 .fill{background:var(--teal)}
+.g2 .val{color:var(--teal)}
+.gap{height:.55rem}
+.legend{margin-top:1.1rem}
+
+figure{margin:0}
+.poster{
+  display:block;margin:0 auto;
+  max-height:30rem;max-width:100%;height:auto;
+  border:1px solid var(--rule);border-radius:4px;
+}
+figcaption{text-align:center;margin-top:.6rem;font-size:.9rem;color:var(--muted)}
+
+ol{margin:0;padding-left:1.25rem}
+ol li{margin-bottom:.9rem}
+ol li:last-child{margin-bottom:0}
+
+.links{display:flex;flex-wrap:wrap;gap:.5rem .6rem;margin:0;padding:0;list-style:none}
+.links a{
+  display:inline-block;text-decoration:none;
+  border:1px solid var(--rule);border-radius:5px;
+  padding:.45rem .8rem;font-size:.94rem;font-weight:600;
+}
+.links a:hover{border-color:var(--amber)}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.88rem}
 </style>
 </head>
 <body>
-<h1>The Renaissance of the Rule-Based Retriever</h1>
-<p class="accent">What Explicit Rules Still Add to a 31B Neural Reranker</p>
-<p>Project page under construction — paper, poster, and code coming soon.</p>
-<p><a href="https://github.com/Tenglon/rulebased-renaissance">Code repository</a></p>
+<main>
+
+<header>
+  <h1>The Renaissance of the Rule-Based Retriever</h1>
+  <p class="sub">What explicit rules still add to a 31B neural reranker</p>
+  <p class="byline">Teng Long, University of Amsterdam. Work from the SCALE 2026 workshop.</p>
+</header>
+
+<h2>What this is</h2>
+<p class="lead">A frontier LLM reads a query and writes a short rulebook for it: a handful of <span class="kw">promote / demote / withdraw</span> rules. Small frozen models then execute that rulebook over the top-50 of an existing neural ranking, one yes/no question at a time. Rules are written before any test data is seen, and never touched again.</p>
+
+<h2>Task</h2>
+<dl class="facts">
+  <div><dt>Queries</dt><dd>222</dd></div>
+  <div><dt>Clips</dt><dd>143,288</dd></div>
+  <div><dt>Dataset</dt><dd>MultiVENT 2.0</dd></div>
+  <div><dt>Metric</dt><dd>nDCG@10</dd></div>
+</dl>
+<p class="note">Event-centric video retrieval over multilingual news clips.</p>
+
+<h2>Results</h2>
+<div class="ladder">
+  <div class="row g1">
+    <div class="top"><span class="name">Dense retrieval baseline</span><span class="val">0.3465</span></div>
+    <div class="track"><span class="fill" style="width:60.4%"></span></div>
+  </div>
+  <div class="row g1">
+    <div class="top"><span class="name">+ visual rerank</span><span class="val">0.3911</span></div>
+    <div class="track"><span class="fill" style="width:68.2%"></span></div>
+  </div>
+  <div class="row g1">
+    <div class="top"><span class="name">31B vision&ndash;language reranker</span><span class="val">0.4272</span></div>
+    <div class="track"><span class="fill" style="width:74.5%"></span></div>
+  </div>
+  <div class="row g1">
+    <div class="top"><span class="name">+ our rulebook on top</span><span class="val">0.4367</span></div>
+    <div class="track"><span class="fill" style="width:76.1%"></span></div>
+  </div>
+  <div class="gap"></div>
+  <div class="row g2">
+    <div class="top"><span class="name">Fused with another team&rsquo;s reranker (RRF, k=1)</span><span class="val">0.5171</span></div>
+    <div class="track"><span class="fill" style="width:90.2%"></span></div>
+  </div>
+  <div class="row g2">
+    <div class="top"><span class="name">Gemma4 31B full-pool rerank</span><span class="val">0.5322</span></div>
+    <div class="track"><span class="fill" style="width:92.8%"></span></div>
+  </div>
+  <div class="row g2">
+    <div class="top"><span class="name">+ Kimi K2.7 claim evidence</span><span class="val">0.5735</span></div>
+    <div class="track"><span class="fill" style="width:100%"></span></div>
+  </div>
+</div>
+<p class="note legend">Blue: rules on a fixed pipeline. Teal: the same recipe scaled up, with a larger candidate pool and extracted claim evidence.</p>
+
+<h2>Two findings</h2>
+<ol>
+  <li>The rulebook and the other team&rsquo;s neural reranker agree on only 3.3 of their top-10 documents. One line of reciprocal rank fusion beats both. The usual default k=60 makes it <em>worse</em> than either system alone (0.4621); k=1 is what works, and it was picked by leave-one-query-out, not by peeking.</li>
+  <li>Rules tuned on a 31-query pilot were frozen and applied unchanged to the 222-query set. They still helped.</li>
+</ol>
+
+<h2>Poster</h2>
+<figure>
+  <a href="poster.pdf"><img class="poster" src="poster.png" width="900" height="1272" alt="Poster: The Renaissance of the Rule-Based Retriever"></a>
+  <figcaption><a href="poster.pdf">poster.pdf</a> &middot; A0 portrait</figcaption>
+</figure>
+
+<h2>Caveats</h2>
+<p>Code is not released yet; the pipeline is being cleaned up. The leaderboard is the workshop&rsquo;s internal one. Every number is a single run on one dataset.</p>
+
+<h2>Links</h2>
+<ul class="links">
+  <li><a href="poster.pdf">Poster (PDF)</a></li>
+  <li><a href="https://github.com/Tenglon/rulebased-renaissance">Code</a></li>
+  <li><a href="zh.html" lang="zh">中文版</a></li>
+</ul>
+
+<footer>Teng Long &middot; University of Amsterdam &middot; SCALE 2026</footer>
+
+</main>
 </body>
 </html>
