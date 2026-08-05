@@ -4,196 +4,638 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Renaissance of the Rule-Based Retriever</title>
-<meta name="description" content="Per-query rulebooks written by a frontier LLM and executed by small frozen models on top of a 31B vision-language reranker. Event-centric video retrieval on MultiVENT 2.0, 222 queries, nDCG@10.">
+<meta name="description" content="Per-query rulebooks written by a frontier LLM and executed by small frozen models on top of a 31B vision-language reranker. Event-centric video retrieval on MultiVENT 2.0: 222 queries, 143,288 clips, nDCG@10 0.4272 to 0.5735.">
+<meta property="og:title" content="The Renaissance of the Rule-Based Retriever">
+<meta property="og:description" content="What explicit rules still add to a 31B neural reranker.">
+<meta property="og:image" content="https://tenglon.github.io/rulebased-renaissance/poster.png">
 <style>
 :root{
-  --bg:#ffffff;
-  --ink:#1C1917;
-  --muted:#57534E;
-  --navy:#002060;
-  --teal:#0F766E;
-  --amber:#B45309;
-  --cream:#EEF2F8;
-  --rule:#DCE2EC;
+ --bg:#fff; --ink:#191714; --muted:#6B665F; --faint:#8C877F;
+ --navy:#002060; --teal:#0F766E; --amber:#B45309; --rose:#B0184A; --green:#15803D;
+ --card:#fff; --band:#F5F7FA; --rule:#DCE1E9; --code:#F6F7F9;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#15171B;
-    --ink:#E4E2DF;
-    --muted:#A5A29D;
-    --navy:#7BA3E0;
-    --teal:#39C7B4;
-    --amber:#E0973F;
-    --cream:#22262D;
-    --rule:#2E333B;
-  }
-}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#131519; --ink:#E7E4DF; --muted:#9E998F; --faint:#807B73;
+ --navy:#93B6EC; --teal:#42CDB8; --amber:#E39C48; --rose:#F2749E; --green:#61CB8C;
+ --card:#191C21; --band:#181B20; --rule:#2E333B; --code:#1B1E24;
+}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  font-size:17px;
-  line-height:1.65;
-}
-main{max-width:44rem;margin:0 auto;padding:3.5rem 1.5rem 4rem}
-@media (max-width:34rem){
-  main{padding:2.5rem 1.15rem 3rem}
-  body{font-size:16px}
-}
-h1{
-  font-size:1.95rem;
-  line-height:1.2;
-  letter-spacing:-0.015em;
-  margin:0 0 .4rem;
-  color:var(--navy);
-  font-weight:700;
-}
-.sub{margin:0 0 .9rem;font-size:1.05rem;color:var(--amber);font-weight:600;line-height:1.35}
-.byline{margin:0;color:var(--muted);font-size:.92rem}
-h2{
-  font-size:.8rem;
-  text-transform:uppercase;
-  letter-spacing:.09em;
-  color:var(--muted);
-  font-weight:700;
-  margin:2.9rem 0 .8rem;
-  padding-bottom:.35rem;
-  border-bottom:1px solid var(--rule);
-}
-p{margin:0 0 1rem}
-p:last-child{margin-bottom:0}
-a{color:var(--navy);text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:2px}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.65;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
+.narrow{max-width:44rem}
+@media (max-width:40rem){body{font-size:16px}.wrap{padding:0 1.1rem}}
+
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);
+ backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:1.35rem;align-items:center;height:3rem;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.86rem;font-weight:600;letter-spacing:.01em}
+nav a:hover{color:var(--amber)}
+nav .brand{color:var(--ink);font-weight:700}
+
+header{padding:3.6rem 0 1.2rem;text-align:center}
+h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:600;
+ font-size:2.6rem;line-height:1.12;letter-spacing:-.012em;margin:0 0 .5rem;color:var(--ink)}
+@media (max-width:40rem){h1{font-size:1.95rem}}
+.sub{margin:0 auto .9rem;max-width:38rem;font-size:1.12rem;color:var(--amber);font-weight:500;line-height:1.4}
+.authors{margin:.2rem 0 .15rem;font-size:1rem}
+.affil{margin:0;color:var(--muted);font-size:.92rem}
+.btns{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;margin:1.5rem 0 0}
+.btns a{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;font-size:.93rem;font-weight:600;
+ padding:.5rem .95rem;border-radius:99px;border:1px solid var(--rule);color:var(--ink);background:var(--card)}
+.btns a:hover{border-color:var(--amber);color:var(--amber)}
+.btns a.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.btns a.primary{color:#0F1216}}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);
+ border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:2.6rem 0 0}
+@media (max-width:40rem){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);padding:1rem .9rem;text-align:center}
+.stat b{display:block;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat span{display:block;font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem}
+
+section{padding:3.2rem 0 0}
+h2{font-family:Georgia,"Iowan Old Style",serif;font-weight:600;font-size:1.55rem;line-height:1.25;
+ margin:0 0 .35rem;letter-spacing:-.008em}
+.kicker{font-size:.75rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);margin:0 0 .5rem}
+.lede{font-size:1.05rem;color:var(--ink);margin:0 0 1.4rem;max-width:44rem}
+p{margin:0 0 1rem} p:last-child{margin-bottom:0}
+a{color:var(--navy);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--amber) 70%,transparent);text-underline-offset:2px}
 a:hover{color:var(--amber)}
-.lead{font-size:1.06rem}
-.kw{color:var(--amber);font-weight:600}
 .note{color:var(--muted);font-size:.93rem}
-
-.facts{
-  display:flex;flex-wrap:wrap;gap:1rem 1.8rem;
-  background:var(--cream);
-  padding:1rem 1.15rem;border-radius:6px;
-  margin:0 0 .9rem;
-}
-.facts dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
-.facts dd{margin:.1rem 0 0;font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
-
-.row{margin:0 0 .85rem}
-.row .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.22rem}
-.row .name{font-size:.94rem;line-height:1.3}
-.row .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:.94rem}
-.track{background:var(--cream);border-radius:3px;height:.7rem;overflow:hidden}
-.fill{display:block;height:100%;border-radius:3px}
-.g1 .fill{background:var(--navy)}
-.g1 .val{color:var(--navy)}
-.g2 .fill{background:var(--teal)}
-.g2 .val{color:var(--teal)}
-.gap{height:.55rem}
-.legend{margin-top:1.1rem}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+code{background:var(--code);padding:.1em .35em;border-radius:4px}
 
 figure{margin:0}
-.poster{
-  display:block;margin:0 auto;
-  max-height:30rem;max-width:100%;height:auto;
-  border:1px solid var(--rule);border-radius:4px;
-}
-figcaption{text-align:center;margin-top:.6rem;font-size:.9rem;color:var(--muted)}
+.fig{background:var(--band);border:1px solid var(--rule);border-radius:12px;padding:1.1rem;margin:.4rem 0 .6rem}
+.figscroll{overflow-x:auto}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 
-ol{margin:0;padding-left:1.25rem}
-ol li{margin-bottom:.9rem}
-ol li:last-child{margin-bottom:0}
+/* rule cards */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:.4rem 0 0}
+@media (max-width:46rem){.rules{grid-template-columns:1fr}}
+.rc{border:1px solid var(--rule);border-radius:10px;padding:.95rem 1rem;background:var(--card)}
+.rc h3{margin:0 0 .5rem;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase}
+.rc.p{border-color:color-mix(in srgb,var(--green) 45%,var(--rule))} .rc.p h3{color:var(--green)}
+.rc.d{border-color:color-mix(in srgb,var(--rose) 45%,var(--rule))} .rc.d h3{color:var(--rose)}
+.rc.w{border-color:color-mix(in srgb,var(--amber) 45%,var(--rule))} .rc.w h3{color:var(--amber)}
+.rc ul{margin:0;padding-left:1.05rem} .rc li{margin-bottom:.45rem;font-size:.94rem}
+.rc li:last-child{margin-bottom:0}
 
-.links{display:flex;flex-wrap:wrap;gap:.5rem .6rem;margin:0;padding:0;list-style:none}
-.links a{
-  display:inline-block;text-decoration:none;
-  border:1px solid var(--rule);border-radius:5px;
-  padding:.45rem .8rem;font-size:.94rem;font-weight:600;
-}
-.links a:hover{border-color:var(--amber)}
-footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.88rem}
+/* evidence channels */
+.chan{border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:1rem 1.1rem;margin-bottom:.75rem}
+.chan-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem .8rem;margin-bottom:.5rem}
+.chan-name{font-weight:700;font-size:1rem}
+.chan-by{font-size:.85rem;color:var(--muted)}
+.chan-len{margin-left:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:3px;background:var(--rule);overflow:hidden;margin:.15rem 0 .7rem}
+.bar i{display:block;height:100%;border-radius:3px}
+.q{background:var(--code);border-left:3px solid var(--rule);padding:.6rem .8rem;border-radius:0 6px 6px 0;
+ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.83rem;line-height:1.55;
+ white-space:pre-wrap;overflow-x:auto;color:var(--ink)}
+.verdict{font-size:.9rem;margin-top:.6rem}
+.hit{color:var(--green);font-weight:650} .miss{color:var(--rose);font-weight:650}
+
+/* retrieval example */
+.ex{border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin:.5rem 0 1.6rem;background:var(--card)}
+.ex-q{padding:1rem 1.15rem;border-bottom:1px solid var(--rule);background:var(--band)}
+.ex-q .qid{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.ex-q p{margin:.35rem 0 0;font-size:.97rem}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule)}
+@media (max-width:46rem){.runs{grid-template-columns:1fr}}
+.run{background:var(--card);padding:.95rem 1.05rem}
+.run h4{margin:0 0 .1rem;font-size:.95rem}
+.run .score{font-size:.83rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:.6rem}
+.shots{display:flex;gap:.45rem}
+.shot{flex:1;min-width:0}
+.shot img,.shot video{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px;display:block;border:2px solid transparent;background:var(--band)}
+.shot.gold img,.shot.gold video{border-color:var(--green)}
+.evid-vid{width:min(360px,100%);border-radius:6px;display:block;background:var(--band)}
+.playhint{font-size:.72rem;color:var(--faint);margin-top:.3rem}
+.shot .cap{font-size:.68rem;color:var(--muted);margin-top:.28rem;line-height:1.35}
+.shot .rk{font-weight:700;color:var(--ink)}
+.shot.gold .rk{color:var(--green)}
+.ex-note{padding:.85rem 1.15rem;border-top:1px solid var(--rule);font-size:.92rem;color:var(--muted)}
+
+/* ladder */
+.row{margin-bottom:.8rem}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.22rem}
+.row .name{font-size:.94rem} .row .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:.94rem}
+.track{background:var(--band);border:1px solid var(--rule);border-radius:4px;height:.75rem;overflow:hidden}
+.fill{display:block;height:100%}
+.g1 .fill{background:var(--navy)} .g1 .val{color:var(--navy)}
+.g2 .fill{background:var(--teal)} .g2 .val{color:var(--teal)}
+.gap{height:.5rem}
+
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.3rem 0 0}
+th,td{padding:.5rem .6rem;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;font-variant-numeric:normal}
+thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+tbody tr.scale{background:color-mix(in srgb,var(--teal) 7%,transparent)}
+tbody tr:last-child td{font-weight:700}
+
+.cite{background:var(--band);border:1px solid var(--rule);border-radius:10px;padding:1rem 1.15rem;font-size:.93rem}
+footer{margin:3.5rem 0 0;padding:1.2rem 0 2.5rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.87rem;
+ display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between}
+
+svg.pipe{min-width:960px;width:100%;height:auto;display:block}
+.pipe .band{fill:var(--card)}
+.pipe .card{fill:var(--card);stroke:var(--rule);stroke-width:1}
+.pipe .accent{stroke:var(--navy);stroke-width:1.5}
+.pipe .accent2{stroke:var(--teal);stroke-width:1.5}
+.pipe text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--ink)}
+.pipe .stage{font-size:12px;font-weight:700;letter-spacing:.10em;fill:var(--muted)}
+.pipe .stage-sub{font-weight:500;letter-spacing:.02em;font-size:11px}
+.pipe .lbl{font-size:13px;font-weight:650}
+.pipe .tiny{font-size:11px;fill:var(--muted)}
+.pipe .sm{font-size:11.5px}
+.pipe .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pipe .arrow{stroke:var(--muted);stroke-width:1.6;fill:none}
+.pipe .arrowhead{fill:var(--muted)}
+.pipe .film rect{fill:var(--rule)}
+.pipe .chip-o{fill:none;stroke:var(--muted);stroke-width:1}
+.pipe .chip-t{font-size:10.5px;fill:var(--muted)}
+.pipe .rule-p{fill:color-mix(in srgb,var(--green) 12%,transparent);stroke:var(--green)}
+.pipe .rule-d{fill:color-mix(in srgb,var(--rose) 12%,transparent);stroke:var(--rose)}
+.pipe .rule-w{fill:color-mix(in srgb,var(--amber) 12%,transparent);stroke:var(--amber)}
+.pipe .rule-h{font-size:11px;font-weight:700;letter-spacing:.08em;fill:var(--muted)}
+.pipe .yes{fill:color-mix(in srgb,var(--green) 16%,transparent);stroke:var(--green)}
+.pipe .no{fill:color-mix(in srgb,var(--rose) 16%,transparent);stroke:var(--rose)}
+.pipe .abst{fill:none;stroke:var(--muted);stroke-dasharray:3 3}
+.pipe .bit-y{font-size:12px;font-weight:650;fill:var(--green)}
+.pipe .bit-n{font-size:12px;font-weight:650;fill:var(--rose)}
+.pipe .bit-a{font-size:12px;fill:var(--muted)}
+.pipe .zone-p{fill:color-mix(in srgb,var(--green) 12%,transparent);stroke:var(--green)}
+.pipe .zone-d{fill:color-mix(in srgb,var(--rose) 12%,transparent);stroke:var(--rose)}
+.pipe .zone-h0{fill:var(--card);stroke:var(--rule)}
+.pipe .zone-h{font-size:12px;font-weight:650}
+.pipe .outrow rect{fill:var(--rule)}
+.pipe .outrow rect.hit{fill:var(--green)}
+.pipe .colh{font-size:11px;font-weight:700;letter-spacing:.09em;fill:var(--muted)}
+.pipe .in-ok{fill:var(--card);stroke:var(--rule)}
+.pipe .out-b{fill:color-mix(in srgb,var(--navy) 9%,transparent);stroke:var(--navy)}
+.pipe .b{font-weight:650}
+.pipe .never{fill:none;stroke:var(--muted);stroke-dasharray:5 4}
+.pipe .nv,.pipe .nvt{fill:var(--muted)}
+.pipe .num{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums}
+.pipe .navyn{fill:var(--navy)} .pipe .goldn{fill:var(--amber)} .pipe .tealn{fill:var(--teal)}
+.pipe .fuse{fill:color-mix(in srgb,var(--amber) 10%,transparent);stroke:var(--amber)}
+.pipe .scale{fill:color-mix(in srgb,var(--teal) 10%,transparent);stroke:var(--teal)}
+.pipe .arrow.gold{stroke:var(--amber)} .pipe .ahg{fill:var(--amber)}
+.pipe .arrow.teal{stroke:var(--teal)} .pipe .aht{fill:var(--teal)}
 </style>
 </head>
 <body>
-<main>
 
+<nav><div class="wrap">
+  <a class="brand" href="#top">Rule-Based Retriever</a>
+  <a href="#pipeline">Pipeline</a>
+  <a href="#io">Input / Output</a>
+  <a href="#rulebook">Rulebook</a>
+  <a href="#evidence">Evidence</a>
+  <a href="#examples">Examples</a>
+  <a href="#results">Results</a>
+  <a href="zh.html" lang="zh">中文</a>
+</div></nav>
+
+<div class="wrap" id="top">
 <header>
   <h1>The Renaissance of the Rule-Based Retriever</h1>
   <p class="sub">What explicit rules still add to a 31B neural reranker</p>
-  <p class="byline">Teng Long, University of Amsterdam. Work from the SCALE 2026 workshop.</p>
+  <p class="authors">Teng Long</p>
+  <p class="affil">University of Amsterdam &middot; work from the SCALE 2026 workshop</p>
+  <div class="btns">
+    <a class="primary" href="poster.pdf">Poster (PDF)</a>
+    <a href="https://github.com/Tenglon/rulebased-renaissance">Code</a>
+    <a href="zh.html" lang="zh">中文版</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>222</b><span>queries</span></div>
+    <div class="stat"><b>143,288</b><span>video clips</span></div>
+    <div class="stat"><b>0</b><span>training runs</span></div>
+    <div class="stat"><b>0.4272&rarr;0.5735</b><span>nDCG@10</span></div>
+  </div>
 </header>
-
-<h2>What this is</h2>
-<p class="lead">A frontier LLM reads a query and writes a short rulebook for it: a handful of <span class="kw">promote / demote / withdraw</span> rules. Small frozen models then execute that rulebook over the top-50 of an existing neural ranking, one yes/no question at a time. Rules are written before any test data is seen, and never touched again.</p>
-
-<h2>Task</h2>
-<dl class="facts">
-  <div><dt>Queries</dt><dd>222</dd></div>
-  <div><dt>Clips</dt><dd>143,288</dd></div>
-  <div><dt>Dataset</dt><dd>MultiVENT 2.0</dd></div>
-  <div><dt>Metric</dt><dd>nDCG@10</dd></div>
-</dl>
-<p class="note">Event-centric video retrieval over multilingual news clips.</p>
-
-<h2>Results</h2>
-<div class="ladder">
-  <div class="row g1">
-    <div class="top"><span class="name">Dense retrieval baseline</span><span class="val">0.3465</span></div>
-    <div class="track"><span class="fill" style="width:60.4%"></span></div>
-  </div>
-  <div class="row g1">
-    <div class="top"><span class="name">+ visual rerank</span><span class="val">0.3911</span></div>
-    <div class="track"><span class="fill" style="width:68.2%"></span></div>
-  </div>
-  <div class="row g1">
-    <div class="top"><span class="name">31B vision&ndash;language reranker</span><span class="val">0.4272</span></div>
-    <div class="track"><span class="fill" style="width:74.5%"></span></div>
-  </div>
-  <div class="row g1">
-    <div class="top"><span class="name">+ our rulebook on top</span><span class="val">0.4367</span></div>
-    <div class="track"><span class="fill" style="width:76.1%"></span></div>
-  </div>
-  <div class="gap"></div>
-  <div class="row g2">
-    <div class="top"><span class="name">Fused with another team&rsquo;s reranker (RRF, k=1)</span><span class="val">0.5171</span></div>
-    <div class="track"><span class="fill" style="width:90.2%"></span></div>
-  </div>
-  <div class="row g2">
-    <div class="top"><span class="name">Gemma4 31B full-pool rerank</span><span class="val">0.5322</span></div>
-    <div class="track"><span class="fill" style="width:92.8%"></span></div>
-  </div>
-  <div class="row g2">
-    <div class="top"><span class="name">+ Kimi K2.7 claim evidence</span><span class="val">0.5735</span></div>
-    <div class="track"><span class="fill" style="width:100%"></span></div>
-  </div>
 </div>
-<p class="note legend">Blue: rules on a fixed pipeline. Teal: the same recipe scaled up, with a larger candidate pool and extracted claim evidence.</p>
 
-<h2>Two findings</h2>
-<ol>
-  <li>The rulebook and the other team&rsquo;s neural reranker agree on only 3.3 of their top-10 documents. One line of reciprocal rank fusion beats both. The usual default k=60 makes it <em>worse</em> than either system alone (0.4621); k=1 is what works, and it was picked by leave-one-query-out, not by peeking.</li>
-  <li>Rules tuned on a 31-query pilot were frozen and applied unchanged to the 222-query set. They still helped.</li>
-</ol>
+<section id="pipeline"><div class="wrap">
+  <p class="kicker">Pipeline</p>
+  <h2>A query goes in, a re-ordered shortlist comes out</h2>
+  <p class="lede">A frontier LLM reads the query text and writes a short rulebook for it. Small frozen models execute that rulebook over the top-50 of an existing ranking, one yes/no question at a time. Nothing is trained; the rules are written before any test data is seen.</p>
+  <figure class="fig figscroll"><svg viewBox="0 0 1180 430" xmlns="http://www.w3.org/2000/svg" class="pipe" role="img" aria-label="System diagram: a query and a candidate list go in, a rulebook is written, small models execute it, and a re-ordered ranking comes out">
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
+  </marker>
+</defs>
 
-<h2>Poster</h2>
-<figure>
-  <a href="poster.pdf"><img class="poster" src="poster.png" width="900" height="1272" alt="Poster: The Renaissance of the Rule-Based Retriever"></a>
-  <figcaption><a href="poster.pdf">poster.pdf</a> &middot; A0 portrait</figcaption>
+<!-- stage bands -->
+<rect x="18"  y="52" width="228" height="352" rx="10" class="band"/>
+<rect x="272" y="52" width="248" height="352" rx="10" class="band"/>
+<rect x="546" y="52" width="300" height="352" rx="10" class="band"/>
+<rect x="872" y="52" width="290" height="352" rx="10" class="band"/>
+
+<text x="32"  y="38" class="stage">INPUT</text>
+<text x="286" y="38" class="stage">① RULEBOOK  <tspan class="stage-sub">once per query · frontier LLM</tspan></text>
+<text x="560" y="38" class="stage">② EXECUTE  <tspan class="stage-sub">per clip · small frozen models</tspan></text>
+<text x="886" y="38" class="stage">③ MERGE → OUTPUT</text>
+
+<!-- INPUT: query card -->
+<rect x="36" y="72" width="192" height="104" rx="8" class="card"/>
+<text x="50" y="94" class="lbl">query · natural language</text>
+<text x="50" y="116" class="mono sm">“…something may have been</text>
+<text x="50" y="132" class="mono sm">blocking the camera. Give me</text>
+<text x="50" y="148" class="mono sm">a rundown of any obstructions</text>
+<text x="50" y="164" class="mono sm">to the feed…”</text>
+
+<!-- INPUT: candidates -->
+<rect x="36" y="196" width="192" height="188" rx="8" class="card"/>
+<text x="50" y="218" class="lbl">top-50 candidates</text>
+<text x="50" y="234" class="tiny">from an existing neural ranking</text>
+<g class="film">
+  <rect x="50" y="246" width="46" height="30" rx="3"/>
+  <rect x="102" y="246" width="46" height="30" rx="3"/>
+  <rect x="154" y="246" width="46" height="30" rx="3"/>
+  <rect x="50" y="282" width="46" height="30" rx="3"/>
+  <rect x="102" y="282" width="46" height="30" rx="3"/>
+  <rect x="154" y="282" width="46" height="30" rx="3"/>
+</g>
+<text x="50" y="336" class="tiny">143,288 clips · multilingual news video</text>
+<text x="50" y="356" class="tiny">evidence per clip:</text>
+<text x="50" y="374" class="chip-t">ASR</text><rect x="44" y="362" width="42" height="17" rx="4" class="chip-o"/>
+<text x="98" y="374" class="chip-t">OCR</text><rect x="92" y="362" width="44" height="17" rx="4" class="chip-o"/>
+<text x="148" y="374" class="chip-t">frames</text><rect x="142" y="362" width="60" height="17" rx="4" class="chip-o"/>
+
+<!-- arrow in -->
+<path d="M232,228 L268,228" class="arrow" marker-end="url(#ah)"/>
+
+<!-- RULEBOOK -->
+<rect x="290" y="72" width="212" height="52" rx="8" class="card accent"/>
+<text x="304" y="94" class="lbl">LLM reads the query text only</text>
+<text x="304" y="112" class="tiny">no video, no labels, no test data</text>
+<path d="M396,128 L396,150" class="arrow" marker-end="url(#ah)"/>
+
+<rect x="290" y="156" width="212" height="66" rx="8" class="rule-p"/>
+<text x="304" y="176" class="rule-h">PROMOTE</text>
+<text x="304" y="196" class="mono sm">same fixed camera ∧</text>
+<text x="304" y="212" class="mono sm">later event phase</text>
+
+<rect x="290" y="230" width="212" height="66" rx="8" class="rule-d"/>
+<text x="304" y="250" class="rule-h">DEMOTE</text>
+<text x="304" y="270" class="mono sm">recap-like ∧ editorial ∧</text>
+<text x="304" y="286" class="mono sm">¬ direct footage</text>
+
+<rect x="290" y="304" width="212" height="80" rx="8" class="rule-w"/>
+<text x="304" y="324" class="rule-h">WITHDRAW · guards</text>
+<text x="304" y="344" class="mono sm">re-ask in new words</text>
+<text x="304" y="360" class="mono sm">two judges must agree</text>
+<text x="304" y="376" class="mono sm">occlusion = geometry</text>
+
+<path d="M506,228 L542,228" class="arrow" marker-end="url(#ah)"/>
+
+<!-- EXECUTE -->
+<text x="566" y="80" class="tiny">for each clip × each rule whose precondition holds</text>
+<rect x="566" y="94" width="128" height="40" rx="8" class="card"/>
+<text x="580" y="112" class="lbl">rule + evidence</text>
+<text x="580" y="128" class="tiny">one question</text>
+
+<path d="M700,114 L734,114" class="arrow" marker-end="url(#ah)"/>
+<rect x="740" y="90" width="86" height="48" rx="8" class="card accent2"/>
+<text x="754" y="110" class="lbl">judge</text>
+<text x="754" y="128" class="tiny">frozen</text>
+
+<path d="M783,142 L783,168" class="arrow" marker-end="url(#ah)"/>
+<rect x="712" y="174" width="60" height="26" rx="13" class="yes"/>
+<text x="728" y="192" class="bit-y">yes</text>
+<rect x="784" y="174" width="60" height="26" rx="13" class="no"/>
+<text x="802" y="192" class="bit-n">no</text>
+<rect x="748" y="212" width="96" height="26" rx="13" class="abst"/>
+<text x="762" y="230" class="bit-a">abstain</text>
+<text x="566" y="230" class="tiny">no evidence for the</text>
+<text x="566" y="246" class="tiny">rule's precondition</text>
+<text x="566" y="262" class="tiny">⇒ the vote is dropped</text>
+
+<rect x="566" y="290" width="260" height="94" rx="8" class="card"/>
+<text x="580" y="312" class="lbl">votes accumulate per clip</text>
+<text x="580" y="334" class="mono sm">3 promote · 1 demote · 2 abstain</text>
+<text x="580" y="356" class="tiny">guards can withdraw a vote before it counts;</text>
+<text x="580" y="372" class="tiny">promote ∧ demote collision ⇒ back to neutral</text>
+
+<path d="M850,228 L866,228" class="arrow" marker-end="url(#ah)"/>
+
+<!-- MERGE / OUTPUT -->
+<rect x="890" y="72" width="118" height="94" rx="8" class="zone-p"/>
+<text x="904" y="94" class="zone-h">promote zone</text>
+<text x="904" y="116" class="tiny">moved up, stably</text>
+<rect x="890" y="176" width="118" height="70" rx="8" class="zone-h0"/>
+<text x="904" y="198" class="zone-h">hold</text>
+<text x="904" y="220" class="tiny">order untouched</text>
+<rect x="890" y="256" width="118" height="94" rx="8" class="zone-d"/>
+<text x="904" y="278" class="zone-h">demote zone</text>
+<text x="904" y="300" class="tiny">moved down</text>
+<text x="890" y="374" class="tiny">ranks 51+ never touched</text>
+
+<path d="M1014,210 L1038,210" class="arrow" marker-end="url(#ah)"/>
+
+<rect x="1046" y="72" width="100" height="278" rx="8" class="card"/>
+<text x="1058" y="94" class="lbl">re-ranked</text>
+<g class="outrow">
+  <rect x="1058" y="106" width="76" height="20" rx="4" class="hit"/>
+  <rect x="1058" y="132" width="76" height="20" rx="4"/>
+  <rect x="1058" y="158" width="76" height="20" rx="4"/>
+  <rect x="1058" y="184" width="76" height="20" rx="4"/>
+  <rect x="1058" y="210" width="76" height="20" rx="4"/>
+  <rect x="1058" y="236" width="76" height="20" rx="4"/>
+  <rect x="1058" y="262" width="76" height="20" rx="4"/>
+  <rect x="1058" y="288" width="76" height="20" rx="4"/>
+</g>
+<text x="1058" y="332" class="tiny">same 50 clips,</text>
+<text x="1058" y="346" class="tiny">better order</text>
+</svg>
 </figure>
+  <figcaption class="note">Every verdict is one bit, and every bit is logged with the evidence it came from. A rule that finds no evidence abstains rather than guessing.</figcaption>
+</div></section>
 
-<h2>Caveats</h2>
-<p>Code is not released yet; the pipeline is being cleaned up. The leaderboard is the workshop&rsquo;s internal one. Every number is a single run on one dataset.</p>
+<section id="io"><div class="wrap">
+  <p class="kicker">Input / Output</p>
+  <h2>What it reads, what it writes, and what it never touches</h2>
+  <p class="lede">The chain only ever sees the query, a candidate list, and three evidence channels per clip. It never reads generated captions, relevance labels, or another system&rsquo;s scores &mdash; which is what lets anything else be stacked on top of it later.</p>
+  <figure class="fig figscroll"><svg viewBox="0 0 1180 386" xmlns="http://www.w3.org/2000/svg" class="pipe" role="img" aria-label="Left panel: what the rule chain reads and writes, and what it never reads. Right panel: how the same frozen chain composes with a second ranking and with richer evidence.">
+<!-- ============ PANEL A ============ -->
+<rect x="14" y="46" width="556" height="326" rx="10" class="band"/>
+<text x="28" y="34" class="stage">A · WHAT THE CHAIN READS AND WRITES</text>
 
-<h2>Links</h2>
-<ul class="links">
-  <li><a href="poster.pdf">Poster (PDF)</a></li>
-  <li><a href="https://github.com/Tenglon/rulebased-renaissance">Code</a></li>
-  <li><a href="zh.html" lang="zh">中文版</a></li>
-</ul>
+<text x="34" y="72" class="colh">READS</text>
+<g class="okrow">
+  <rect x="34" y="82" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="99" class="sm">the query text</text>
+  <rect x="34" y="114" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="131" class="sm">a top-50 candidate list</text>
+  <rect x="34" y="146" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="163" class="sm">ASR transcript</text>
+  <rect x="34" y="178" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="195" class="sm">on-screen OCR</text>
+  <rect x="34" y="210" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="227" class="sm">keyframes</text>
+</g>
 
-<footer>Teng Long &middot; University of Amsterdam &middot; SCALE 2026</footer>
+<path d="M204,159 L236,159" class="arrow" marker-end="url(#ah2)"/>
+<rect x="242" y="112" width="112" height="94" rx="8" class="card accent"/>
+<text x="256" y="136" class="lbl">rule chain</text>
+<text x="256" y="156" class="tiny">frozen before</text>
+<text x="256" y="171" class="tiny">any test data</text>
+<text x="256" y="192" class="tiny">no gradients</text>
+<path d="M360,159 L392,159" class="arrow" marker-end="url(#ah2)"/>
 
-</main>
+<text x="398" y="72" class="colh">WRITES</text>
+<rect x="398" y="82" width="158" height="58" rx="6" class="out-b"/>
+<text x="410" y="103" class="sm b">a re-ordered top-50</text>
+<text x="410" y="123" class="tiny">ranks 51+ untouched</text>
+<rect x="398" y="150" width="158" height="72" rx="6" class="out-b"/>
+<text x="410" y="171" class="sm b">one yes/no verdict</text>
+<text x="410" y="189" class="tiny">per (clip, rule), with the</text>
+<text x="410" y="205" class="tiny">evidence it was based on</text>
+
+<rect x="34" y="256" width="522" height="98" rx="8" class="never"/>
+<text x="48" y="278" class="colh nv">NEVER READS</text>
+<g class="xrow">
+  <text x="48" y="302" class="sm nvt">✕ generated captions or claim text</text>
+  <text x="48" y="324" class="sm nvt">✕ any relevance judgement</text>
+  <text x="308" y="302" class="sm nvt">✕ training labels or gradients</text>
+  <text x="308" y="324" class="sm nvt">✕ other systems' scores</text>
+</g>
+<text x="48" y="346" class="tiny">— which is why it stays a black box that anything else can be stacked on.</text>
+
+<!-- ============ PANEL B ============ -->
+<rect x="598" y="46" width="568" height="326" rx="10" class="band"/>
+<text x="612" y="34" class="stage">B · HOW IT COMPOSES WITH EVERYTHING ELSE</text>
+
+<rect x="618" y="146" width="126" height="62" rx="8" class="card accent"/>
+<text x="632" y="170" class="lbl">rule chain</text>
+<text x="632" y="192" class="num navyn">0.4367</text>
+
+<!-- branch 1: fusion -->
+<path d="M748,166 C776,166 776,110 800,110" class="arrow gold" marker-end="url(#ah2g)"/>
+<rect x="806" y="82" width="150" height="56" rx="8" class="fuse"/>
+<text x="818" y="103" class="sm b">+ a second ranking</text>
+<text x="818" y="122" class="tiny">independent neural reranker</text>
+<path d="M960,110 L988,110" class="arrow gold" marker-end="url(#ah2g)"/>
+<rect x="994" y="82" width="152" height="56" rx="8" class="fuse"/>
+<text x="1006" y="102" class="tiny">RRF, k=1, equal weight</text>
+<text x="1006" y="126" class="num goldn">0.5171</text>
+
+<!-- branch 2: scale -->
+<path d="M748,190 C776,190 776,250 800,250" class="arrow teal" marker-end="url(#ah2t)"/>
+<rect x="806" y="222" width="150" height="56" rx="8" class="scale"/>
+<text x="818" y="243" class="sm b">stronger reranker</text>
+<text x="818" y="262" class="tiny">Gemma4 31B, full pool</text>
+<path d="M960,250 L988,250" class="arrow teal" marker-end="url(#ah2t)"/>
+<rect x="994" y="222" width="152" height="56" rx="8" class="scale"/>
+<text x="1006" y="242" class="tiny">then richer evidence</text>
+<text x="1006" y="266" class="num tealn">0.5322</text>
+
+<path d="M1070,282 L1070,306" class="arrow teal" marker-end="url(#ah2t)"/>
+<rect x="806" y="300" width="340" height="56" rx="8" class="scale"/>
+<text x="818" y="321" class="sm b">+ Kimi K2.7 claim evidence</text>
+<text x="818" y="340" class="tiny">trillion-parameter claim extractor</text>
+<text x="1064" y="336" class="num tealn">0.5735</text>
+
+<text x="618" y="240" class="tiny">the chain itself is</text>
+<text x="618" y="256" class="tiny">byte-identical in</text>
+<text x="618" y="272" class="tiny">every branch</text>
+
+<defs>
+  <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+  <marker id="ah2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahg"/></marker>
+  <marker id="ah2t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aht"/></marker>
+</defs>
+</svg>
+</figure>
+</div></section>
+
+<section id="rulebook"><div class="wrap">
+  <p class="kicker">Rulebook</p>
+  <h2>Three kinds of rule</h2>
+  <p class="lede">Rules are written per query from the query text alone. These are the recurring species, quoted in the form the judges receive them.</p>
+  <div class="rules">
+    <div class="rc p"><h3>Promote</h3><ul>
+      <li>exact event identity <b>&and;</b> the requested fact both verify</li>
+      <li>same fixed camera <b>&and;</b> a later event phase</li>
+    </ul></div>
+    <div class="rc d"><h3>Demote</h3><ul>
+      <li>the transcript names a different <i>facet</i> &mdash; place, date, actors</li>
+      <li>recap-like <b>&and;</b> editorially dominated <b>&and;</b> <b>&not;</b> direct footage</li>
+    </ul></div>
+    <div class="rc w"><h3>Withdraw &mdash; guards</h3><ul>
+      <li>re-ask each verdict in new words; withdraw on disagreement</li>
+      <li>a visual vote needs two independent judges</li>
+      <li>occlusion is decided by plain geometry, no LLM</li>
+      <li>promote <b>&and;</b> demote collision returns to neutral</li>
+    </ul></div>
+  </div>
+  <p class="note" style="margin-top:.9rem">Guards only ever remove a vote. A re-worded question can revoke a decision; it can never create one.</p>
+</div></section>
+
+<section id="evidence"><div class="wrap">
+  <p class="kicker">Evidence</p>
+  <h2>What a judge actually reads</h2>
+  <p class="lede">Different systems index different text for the same clip. Here are all four channels for one clip &mdash; a fixed street camera in Davao City, where the event being searched for is <b>the camera view getting blocked</b>.</p>
+
+  <figure class="fig" style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
+    <div style="width:min(360px,100%)">
+      <video class="evid-vid" src="assets/clips/VhIupFbzxT2o_nOm_0000.mp4" poster="assets/frames/VhIupFbzxT2o_nOm_0000.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Davao street camera; a light cloth rises and covers the lens"></video>
+      <p class="playhint">6 s excerpt from 00:40 &mdash; the moment the lens is covered</p>
+    </div>
+    <div style="flex:1;min-width:15rem">
+      <p style="margin:0 0 .4rem"><code>VhIupFbzxT2o_nOm_0000</code></p>
+      <p class="note" style="margin:0">140 s of a silent traffic feed. Timestamp and a &ldquo;JazBaz Philippines&rdquo; watermark are burned into the frame. Partway through, someone holding a light cloth wipes the lens and blocks the view. That moment is the whole point of the query &mdash; and it is the thing most of these channels miss.</p>
+    </div>
+  </figure>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">Speech transcript (ASR)</span><span class="chan-by">our channel</span><span class="chan-len">0 characters</span></div>
+    <div class="bar"><i style="width:0%;background:var(--rose)"></i></div>
+    <p class="note" style="margin:0">Empty. The feed has no speech. For this clip the channel simply does not exist.</p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">On-screen text (OCR)</span><span class="chan-by">our channel</span><span class="chan-len">6,703 raw &rarr; 1,421 after stripping layout tokens</span></div>
+    <div class="bar"><i style="width:21%;background:var(--navy)"></i></div>
+    <div class="q">Sat 09-08-2025 01:21:57 PM  DAYTS 1638  JazBaz Philippines |
+Sat 09-08-2025 01:22:02 PM  JazBaz Philippines |
+Sat 09-08-2025 01:22:07 PM  JazBaz Philippines | &hellip;</div>
+    <p class="verdict">The same timestamp-and-watermark pair every five seconds. It pins down <b>where</b> and <b>when</b> precisely, and says nothing about <b>what</b>. <span class="miss">Obstruction: not mentioned.</span></p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">Silver claims</span><span class="chan-by">another team&rsquo;s channel &middot; numbered visual facts</span><span class="chan-len">4,150 characters &middot; 50 claims</span></div>
+    <div class="bar"><i style="width:100%;background:var(--faint)"></i></div>
+    <div class="q">14. At 01:22:28 PM, a person with dark hair and a white shirt enters
+    the frame from the bottom right, partially obscuring the view.
+16. A person wearing a white head covering (hijab) appears in the
+    foreground, obscuring the view for a significant portion of the video.</div>
+    <p class="verdict"><span class="hit">Obstruction: mentioned, twice.</span> The list is written to a fixed quota of 50, so the tail runs out of material &mdash; claims 25&ndash;50 recycle one sentence about a motorcycle 26 times.</p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">Video summary</span><span class="chan-by">another team&rsquo;s channel &middot; Qwen3-Omni, frames + 30 s of audio</span><span class="chan-len">2,512 characters</span></div>
+    <div class="bar"><i style="width:60%;background:var(--faint)"></i></div>
+    <div class="q">This video captures a typical, bustling street scene in a city in the
+Philippines. The primary activity is the flow of traffic&hellip;</div>
+    <p class="verdict">Fluent, and it argues its way to the right country. But it describes the kind of place, not the incident. <span class="miss">Obstruction: never mentioned.</span></p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">Kimi K2.7 claims</span><span class="chan-by">our newest channel &middot; 16 frames, one pass</span><span class="chan-len">765 characters &middot; 8 claims</span></div>
+    <div class="bar"><i style="width:18%;background:var(--teal)"></i></div>
+    <div class="q">2. The top-right timestamp reads "Sat 09-08-2025" and ranges from
+   01:21:54 PM to 01:24:09 PM across the sequence.
+4. A person holding a light-colored cloth partially covers the camera
+   lens in frames 5-8, 12, 14, and 16.</div>
+    <p class="verdict"><span class="hit">Obstruction: stated as a frame-indexed fact.</span> Six times shorter than the silver claims, and it stops when it runs out of things to say instead of padding to a quota. It also folds the identity read off the screen into the claim itself.</p>
+  </div>
+
+  <p class="note" style="margin-top:1.1rem">This is the whole argument for the last three rows of the results table. The judge model never changed. What changed is how much of the clip its evidence actually accounted for.</p>
+</div></section>
+
+<section id="examples"><div class="wrap">
+  <p class="kicker">Examples</p>
+  <h2>Where rules win, and where they lose</h2>
+  <p class="lede">Two queries from the 222, with the top of each ranking. Each tile is a 6-second excerpt of the retrieved clip, looping and silent. Green border marks a clip the assessors judged relevant.</p>
+
+  <div class="ex">
+    <div class="ex-q">
+      <div class="qid">query 206 &middot; live webcam operator &middot; rules win</div>
+      <p>&ldquo;I&rsquo;m checking on the live feed from our Davao City camera&hellip; it looks like something may have been blocking the camera. Give me a full rundown of any obstructions to the feed: what happened, when it started, how much of the frame was blocked, and whether the obstruction cleared on its own.&rdquo;</p>
+    </div>
+    <div class="runs">
+      <div class="run">
+        <h4>Rule chain</h4>
+        <div class="score">nDCG@10 = 1.000</div>
+        <div class="shots">
+          <div class="shot gold"><video src="assets/clips/VhIupFbzxT2o_nOm_0000.mp4" poster="assets/frames/VhIupFbzxT2o_nOm_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Davao street camera, view partly blocked"></video><div class="cap"><span class="rk">#1</span> Davao feed, lens blocked</div></div>
+          <div class="shot"><video src="assets/clips/P2gwJbUAypFuA95b_0000.mp4" poster="assets/frames/P2gwJbUAypFuA95b_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Same Davao camera on a different day"></video><div class="cap"><span class="rk">#2</span> same camera, other day</div></div>
+        </div>
+      </div>
+      <div class="run">
+        <h4>Neural reranker</h4>
+        <div class="score">nDCG@10 = 0.000</div>
+        <div class="shots">
+          <div class="shot"><video src="assets/clips/bZ8QttPoCbNsEKZ1_0000.mp4" poster="assets/frames/bZ8QttPoCbNsEKZ1_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Night webcam in San Francisco"></video><div class="cap"><span class="rk">#1</span> San Francisco, night</div></div>
+          <div class="shot"><video src="assets/clips/R8TRqmtRZtNH0wFb_0001.mp4" poster="assets/frames/R8TRqmtRZtNH0wFb_0001.jpg" autoplay loop muted playsinline preload="none" aria-label="Brazilian webcam showing a camera-repositioning notice"></video><div class="cap"><span class="rk">#2</span> Brazil: &ldquo;camera will be repositioned&rdquo;</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ex-note">The neural reranker found clips <em>about</em> a camera problem &mdash; including a Brazilian feed apologising that its camera must be repositioned for construction. Right topic, wrong event. The rule that asks whether the transcript names a different place, date or actor is exactly the one that removes it.</div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-q">
+      <div class="qid">query 195 &middot; public space manager &middot; rules lose</div>
+      <p>&ldquo;I need a report on the organized gatherings taking place in the pedestrian plaza at Times Square&hellip; the size of the crowds, any flags, banners, or national symbols on display, along with any chants, slogans, or spoken remarks heard during the events.&rdquo;</p>
+    </div>
+    <div class="runs">
+      <div class="run">
+        <h4>Rule chain</h4>
+        <div class="score">nDCG@10 = 0.237 &middot; first hit at rank 5</div>
+        <div class="shots">
+          <div class="shot"><video src="assets/clips/ayqt6iljVAS7cHLj_0000.mp4" poster="assets/frames/ayqt6iljVAS7cHLj_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Times Square daytime crowd with placards"></video><div class="cap"><span class="rk">#1</span> daytime crowd, placards</div></div>
+          <div class="shot gold"><video src="assets/clips/7y05_jBEIPnv1wms_0000.mp4" poster="assets/frames/7y05_jBEIPnv1wms_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Times Square night rally with flags"></video><div class="cap"><span class="rk">#5</span> night rally, flags</div></div>
+        </div>
+      </div>
+      <div class="run">
+        <h4>Neural reranker</h4>
+        <div class="score">nDCG@10 = 1.000</div>
+        <div class="shots">
+          <div class="shot gold"><video src="assets/clips/7y05_jBEIPnv1wms_0000.mp4" poster="assets/frames/7y05_jBEIPnv1wms_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Times Square night rally with flags"></video><div class="cap"><span class="rk">#1</span> night rally, flags</div></div>
+          <div class="shot gold"><video src="assets/clips/Tpu1baZAQ9iHdsEP_0000.mp4" poster="assets/frames/Tpu1baZAQ9iHdsEP_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Mass yoga event on the closed plaza"></video><div class="cap"><span class="rk">#2</span> mass yoga on the plaza</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ex-note">Both relevant clips are crowds seen from the same fixed camera, and the query asks about chants and spoken remarks. Our channel had no transcript for either clip, and the OCR is billboard text. There was nothing for a rule to bite on. Fusing the two rankings recovers both.</div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <p class="kicker">Results</p>
+  <h2>nDCG@10 on 222 queries</h2>
+  <div class="narrow">
+  <div class="row g1"><div class="top"><span class="name">Dense retrieval baseline</span><span class="val">0.3465</span></div><div class="track"><span class="fill" style="width:60.4%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">+ visual rerank</span><span class="val">0.3911</span></div><div class="track"><span class="fill" style="width:68.2%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">31B vision&ndash;language reranker</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">+ rulebook on top</span><span class="val">0.4367</span></div><div class="track"><span class="fill" style="width:76.1%"></span></div></div>
+  <div class="gap"></div>
+  <div class="row g2"><div class="top"><span class="name">Fused with a second ranking (RRF, k=1)</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name">Gemma4 31B rerank over the full pool</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name">+ Kimi K2.7 claim evidence</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <p class="note" style="margin-top:.9rem">Blue: rules on a fixed pipeline. Teal: the same frozen chain with a stronger reranker and better evidence.</p>
+  </div>
+
+  <h2 style="margin-top:2.4rem;font-size:1.2rem">By query class</h2>
+  <table>
+    <thead><tr><th>system</th><th>all</th><th>unbiased</th><th>biased</th><th>anomaly</th></tr></thead>
+    <tbody>
+      <tr><td>rule chain</td><td>0.4367</td><td>0.4192</td><td>0.4251</td><td>0.5067</td></tr>
+      <tr><td>neural reranker</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
+      <tr><td>RRF fusion (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
+      <tr class="scale"><td>Gemma4 31B, full pool</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
+      <tr class="scale"><td>+ Kimi K2.7 claims</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
+      <tr class="scale"><td>+ additive evidence</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:.7rem">Anomaly queries are the ones about a camera going dark, being blocked, or otherwise misbehaving. Rules were tuned on a separate 31-query pilot, frozen, and applied unchanged here.</p>
+
+  <h2 style="margin-top:2.4rem;font-size:1.2rem">On fusing two rankings</h2>
+  <p class="narrow">The rule chain and the neural reranker agree on only 3.3 of their top-10 documents. One line of reciprocal rank fusion beats both. The usual default <code>k=60</code> makes it <em>worse</em> than either system alone (0.4621) &mdash; with two near-disjoint heads, fusion has to trust each system&rsquo;s own top ranks. <code>k=1</code> is what works, and it was picked by leave-one-query-out, not by peeking at the test scores.</p>
+</div></section>
+
+<section id="about"><div class="wrap narrow">
+  <p class="kicker">Caveats</p>
+  <h2>What this is not</h2>
+  <p>Code is not released yet; the pipeline is being cleaned up. The leaderboard is the workshop&rsquo;s internal one. Every number is a single run on one dataset, and the rule authoring is one frontier model&rsquo;s output &mdash; a different author would write a different rulebook.</p>
+  <p class="cite" style="margin-top:1.6rem">Teng Long. <i>The Renaissance of the Rule-Based Retriever: What Explicit Rules Still Add to a 31B Neural Reranker.</i> SCALE 2026 workshop poster.</p>
+</div></section>
+
+<div class="wrap"><footer>
+  <span>Teng Long &middot; University of Amsterdam</span>
+  <span><a href="poster.pdf">Poster</a> &middot; <a href="https://github.com/Tenglon/rulebased-renaissance">Code</a> &middot; <a href="zh.html" lang="zh">中文</a></span>
+</footer></div>
+
 </body>
 </html>

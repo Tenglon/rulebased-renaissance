@@ -4,196 +4,638 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>规则检索器的文艺复兴</title>
-<meta name="description" content="前沿大模型按查询写规则手册，小模型冻结执行，架在 31B 视觉语言重排器之上。MultiVENT 2.0 事件级视频检索，222 条查询，nDCG@10。">
+<meta name="description" content="前沿大模型按查询写规则手册，小模型冻结执行，架在 31B 视觉语言重排器之上。MultiVENT 2.0 事件级视频检索：222 条查询，143,288 个视频块，nDCG@10 从 0.4272 到 0.5735。">
+<meta property="og:title" content="The Renaissance of the Rule-Based Retriever">
+<meta property="og:description" content="What explicit rules still add to a 31B neural reranker.">
+<meta property="og:image" content="https://tenglon.github.io/rulebased-renaissance/poster.png">
 <style>
 :root{
-  --bg:#ffffff;
-  --ink:#1C1917;
-  --muted:#57534E;
-  --navy:#002060;
-  --teal:#0F766E;
-  --amber:#B45309;
-  --cream:#EEF2F8;
-  --rule:#DCE2EC;
+ --bg:#fff; --ink:#191714; --muted:#6B665F; --faint:#8C877F;
+ --navy:#002060; --teal:#0F766E; --amber:#B45309; --rose:#B0184A; --green:#15803D;
+ --card:#fff; --band:#F5F7FA; --rule:#DCE1E9; --code:#F6F7F9;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#15171B;
-    --ink:#E4E2DF;
-    --muted:#A5A29D;
-    --navy:#7BA3E0;
-    --teal:#39C7B4;
-    --amber:#E0973F;
-    --cream:#22262D;
-    --rule:#2E333B;
-  }
-}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#131519; --ink:#E7E4DF; --muted:#9E998F; --faint:#807B73;
+ --navy:#93B6EC; --teal:#42CDB8; --amber:#E39C48; --rose:#F2749E; --green:#61CB8C;
+ --card:#191C21; --band:#181B20; --rule:#2E333B; --code:#1B1E24;
+}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
-  font-size:17px;
-  line-height:1.65;
-}
-main{max-width:44rem;margin:0 auto;padding:3.5rem 1.5rem 4rem}
-@media (max-width:34rem){
-  main{padding:2.5rem 1.15rem 3rem}
-  body{font-size:16px}
-}
-h1{
-  font-size:1.95rem;
-  line-height:1.2;
-  letter-spacing:-0.015em;
-  margin:0 0 .4rem;
-  color:var(--navy);
-  font-weight:700;
-}
-.sub{margin:0 0 .9rem;font-size:1.05rem;color:var(--amber);font-weight:600;line-height:1.35}
-.byline{margin:0;color:var(--muted);font-size:.92rem}
-h2{
-  font-size:.8rem;
-  text-transform:uppercase;
-  letter-spacing:.09em;
-  color:var(--muted);
-  font-weight:700;
-  margin:2.9rem 0 .8rem;
-  padding-bottom:.35rem;
-  border-bottom:1px solid var(--rule);
-}
-p{margin:0 0 1rem}
-p:last-child{margin-bottom:0}
-a{color:var(--navy);text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:2px}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.65;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
+.narrow{max-width:44rem}
+@media (max-width:40rem){body{font-size:16px}.wrap{padding:0 1.1rem}}
+
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);
+ backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:1.35rem;align-items:center;height:3rem;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.86rem;font-weight:600;letter-spacing:.01em}
+nav a:hover{color:var(--amber)}
+nav .brand{color:var(--ink);font-weight:700}
+
+header{padding:3.6rem 0 1.2rem;text-align:center}
+h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:600;
+ font-size:2.6rem;line-height:1.12;letter-spacing:-.012em;margin:0 0 .5rem;color:var(--ink)}
+@media (max-width:40rem){h1{font-size:1.95rem}}
+.sub{margin:0 auto .9rem;max-width:38rem;font-size:1.12rem;color:var(--amber);font-weight:500;line-height:1.4}
+.authors{margin:.2rem 0 .15rem;font-size:1rem}
+.affil{margin:0;color:var(--muted);font-size:.92rem}
+.btns{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;margin:1.5rem 0 0}
+.btns a{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;font-size:.93rem;font-weight:600;
+ padding:.5rem .95rem;border-radius:99px;border:1px solid var(--rule);color:var(--ink);background:var(--card)}
+.btns a:hover{border-color:var(--amber);color:var(--amber)}
+.btns a.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.btns a.primary{color:#0F1216}}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);
+ border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:2.6rem 0 0}
+@media (max-width:40rem){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);padding:1rem .9rem;text-align:center}
+.stat b{display:block;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat span{display:block;font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem}
+
+section{padding:3.2rem 0 0}
+h2{font-family:Georgia,"Iowan Old Style",serif;font-weight:600;font-size:1.55rem;line-height:1.25;
+ margin:0 0 .35rem;letter-spacing:-.008em}
+.kicker{font-size:.75rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);margin:0 0 .5rem}
+.lede{font-size:1.05rem;color:var(--ink);margin:0 0 1.4rem;max-width:44rem}
+p{margin:0 0 1rem} p:last-child{margin-bottom:0}
+a{color:var(--navy);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--amber) 70%,transparent);text-underline-offset:2px}
 a:hover{color:var(--amber)}
-.lead{font-size:1.06rem}
-.kw{color:var(--amber);font-weight:600}
 .note{color:var(--muted);font-size:.93rem}
-
-.facts{
-  display:flex;flex-wrap:wrap;gap:1rem 1.8rem;
-  background:var(--cream);
-  padding:1rem 1.15rem;border-radius:6px;
-  margin:0 0 .9rem;
-}
-.facts dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
-.facts dd{margin:.1rem 0 0;font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
-
-.row{margin:0 0 .85rem}
-.row .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.22rem}
-.row .name{font-size:.94rem;line-height:1.3}
-.row .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:.94rem}
-.track{background:var(--cream);border-radius:3px;height:.7rem;overflow:hidden}
-.fill{display:block;height:100%;border-radius:3px}
-.g1 .fill{background:var(--navy)}
-.g1 .val{color:var(--navy)}
-.g2 .fill{background:var(--teal)}
-.g2 .val{color:var(--teal)}
-.gap{height:.55rem}
-.legend{margin-top:1.1rem}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+code{background:var(--code);padding:.1em .35em;border-radius:4px}
 
 figure{margin:0}
-.poster{
-  display:block;margin:0 auto;
-  max-height:30rem;max-width:100%;height:auto;
-  border:1px solid var(--rule);border-radius:4px;
-}
-figcaption{text-align:center;margin-top:.6rem;font-size:.9rem;color:var(--muted)}
+.fig{background:var(--band);border:1px solid var(--rule);border-radius:12px;padding:1.1rem;margin:.4rem 0 .6rem}
+.figscroll{overflow-x:auto}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 
-ol{margin:0;padding-left:1.25rem}
-ol li{margin-bottom:.9rem}
-ol li:last-child{margin-bottom:0}
+/* rule cards */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:.4rem 0 0}
+@media (max-width:46rem){.rules{grid-template-columns:1fr}}
+.rc{border:1px solid var(--rule);border-radius:10px;padding:.95rem 1rem;background:var(--card)}
+.rc h3{margin:0 0 .5rem;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase}
+.rc.p{border-color:color-mix(in srgb,var(--green) 45%,var(--rule))} .rc.p h3{color:var(--green)}
+.rc.d{border-color:color-mix(in srgb,var(--rose) 45%,var(--rule))} .rc.d h3{color:var(--rose)}
+.rc.w{border-color:color-mix(in srgb,var(--amber) 45%,var(--rule))} .rc.w h3{color:var(--amber)}
+.rc ul{margin:0;padding-left:1.05rem} .rc li{margin-bottom:.45rem;font-size:.94rem}
+.rc li:last-child{margin-bottom:0}
 
-.links{display:flex;flex-wrap:wrap;gap:.5rem .6rem;margin:0;padding:0;list-style:none}
-.links a{
-  display:inline-block;text-decoration:none;
-  border:1px solid var(--rule);border-radius:5px;
-  padding:.45rem .8rem;font-size:.94rem;font-weight:600;
-}
-.links a:hover{border-color:var(--amber)}
-footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.88rem}
+/* evidence channels */
+.chan{border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:1rem 1.1rem;margin-bottom:.75rem}
+.chan-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem .8rem;margin-bottom:.5rem}
+.chan-name{font-weight:700;font-size:1rem}
+.chan-by{font-size:.85rem;color:var(--muted)}
+.chan-len{margin-left:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:3px;background:var(--rule);overflow:hidden;margin:.15rem 0 .7rem}
+.bar i{display:block;height:100%;border-radius:3px}
+.q{background:var(--code);border-left:3px solid var(--rule);padding:.6rem .8rem;border-radius:0 6px 6px 0;
+ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.83rem;line-height:1.55;
+ white-space:pre-wrap;overflow-x:auto;color:var(--ink)}
+.verdict{font-size:.9rem;margin-top:.6rem}
+.hit{color:var(--green);font-weight:650} .miss{color:var(--rose);font-weight:650}
+
+/* retrieval example */
+.ex{border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin:.5rem 0 1.6rem;background:var(--card)}
+.ex-q{padding:1rem 1.15rem;border-bottom:1px solid var(--rule);background:var(--band)}
+.ex-q .qid{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.ex-q p{margin:.35rem 0 0;font-size:.97rem}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule)}
+@media (max-width:46rem){.runs{grid-template-columns:1fr}}
+.run{background:var(--card);padding:.95rem 1.05rem}
+.run h4{margin:0 0 .1rem;font-size:.95rem}
+.run .score{font-size:.83rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:.6rem}
+.shots{display:flex;gap:.45rem}
+.shot{flex:1;min-width:0}
+.shot img,.shot video{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px;display:block;border:2px solid transparent;background:var(--band)}
+.shot.gold img,.shot.gold video{border-color:var(--green)}
+.evid-vid{width:min(360px,100%);border-radius:6px;display:block;background:var(--band)}
+.playhint{font-size:.72rem;color:var(--faint);margin-top:.3rem}
+.shot .cap{font-size:.68rem;color:var(--muted);margin-top:.28rem;line-height:1.35}
+.shot .rk{font-weight:700;color:var(--ink)}
+.shot.gold .rk{color:var(--green)}
+.ex-note{padding:.85rem 1.15rem;border-top:1px solid var(--rule);font-size:.92rem;color:var(--muted)}
+
+/* ladder */
+.row{margin-bottom:.8rem}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.22rem}
+.row .name{font-size:.94rem} .row .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:.94rem}
+.track{background:var(--band);border:1px solid var(--rule);border-radius:4px;height:.75rem;overflow:hidden}
+.fill{display:block;height:100%}
+.g1 .fill{background:var(--navy)} .g1 .val{color:var(--navy)}
+.g2 .fill{background:var(--teal)} .g2 .val{color:var(--teal)}
+.gap{height:.5rem}
+
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.3rem 0 0}
+th,td{padding:.5rem .6rem;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;font-variant-numeric:normal}
+thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+tbody tr.scale{background:color-mix(in srgb,var(--teal) 7%,transparent)}
+tbody tr:last-child td{font-weight:700}
+
+.cite{background:var(--band);border:1px solid var(--rule);border-radius:10px;padding:1rem 1.15rem;font-size:.93rem}
+footer{margin:3.5rem 0 0;padding:1.2rem 0 2.5rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.87rem;
+ display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between}
+
+svg.pipe{min-width:960px;width:100%;height:auto;display:block}
+.pipe .band{fill:var(--card)}
+.pipe .card{fill:var(--card);stroke:var(--rule);stroke-width:1}
+.pipe .accent{stroke:var(--navy);stroke-width:1.5}
+.pipe .accent2{stroke:var(--teal);stroke-width:1.5}
+.pipe text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--ink)}
+.pipe .stage{font-size:12px;font-weight:700;letter-spacing:.10em;fill:var(--muted)}
+.pipe .stage-sub{font-weight:500;letter-spacing:.02em;font-size:11px}
+.pipe .lbl{font-size:13px;font-weight:650}
+.pipe .tiny{font-size:11px;fill:var(--muted)}
+.pipe .sm{font-size:11.5px}
+.pipe .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pipe .arrow{stroke:var(--muted);stroke-width:1.6;fill:none}
+.pipe .arrowhead{fill:var(--muted)}
+.pipe .film rect{fill:var(--rule)}
+.pipe .chip-o{fill:none;stroke:var(--muted);stroke-width:1}
+.pipe .chip-t{font-size:10.5px;fill:var(--muted)}
+.pipe .rule-p{fill:color-mix(in srgb,var(--green) 12%,transparent);stroke:var(--green)}
+.pipe .rule-d{fill:color-mix(in srgb,var(--rose) 12%,transparent);stroke:var(--rose)}
+.pipe .rule-w{fill:color-mix(in srgb,var(--amber) 12%,transparent);stroke:var(--amber)}
+.pipe .rule-h{font-size:11px;font-weight:700;letter-spacing:.08em;fill:var(--muted)}
+.pipe .yes{fill:color-mix(in srgb,var(--green) 16%,transparent);stroke:var(--green)}
+.pipe .no{fill:color-mix(in srgb,var(--rose) 16%,transparent);stroke:var(--rose)}
+.pipe .abst{fill:none;stroke:var(--muted);stroke-dasharray:3 3}
+.pipe .bit-y{font-size:12px;font-weight:650;fill:var(--green)}
+.pipe .bit-n{font-size:12px;font-weight:650;fill:var(--rose)}
+.pipe .bit-a{font-size:12px;fill:var(--muted)}
+.pipe .zone-p{fill:color-mix(in srgb,var(--green) 12%,transparent);stroke:var(--green)}
+.pipe .zone-d{fill:color-mix(in srgb,var(--rose) 12%,transparent);stroke:var(--rose)}
+.pipe .zone-h0{fill:var(--card);stroke:var(--rule)}
+.pipe .zone-h{font-size:12px;font-weight:650}
+.pipe .outrow rect{fill:var(--rule)}
+.pipe .outrow rect.hit{fill:var(--green)}
+.pipe .colh{font-size:11px;font-weight:700;letter-spacing:.09em;fill:var(--muted)}
+.pipe .in-ok{fill:var(--card);stroke:var(--rule)}
+.pipe .out-b{fill:color-mix(in srgb,var(--navy) 9%,transparent);stroke:var(--navy)}
+.pipe .b{font-weight:650}
+.pipe .never{fill:none;stroke:var(--muted);stroke-dasharray:5 4}
+.pipe .nv,.pipe .nvt{fill:var(--muted)}
+.pipe .num{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums}
+.pipe .navyn{fill:var(--navy)} .pipe .goldn{fill:var(--amber)} .pipe .tealn{fill:var(--teal)}
+.pipe .fuse{fill:color-mix(in srgb,var(--amber) 10%,transparent);stroke:var(--amber)}
+.pipe .scale{fill:color-mix(in srgb,var(--teal) 10%,transparent);stroke:var(--teal)}
+.pipe .arrow.gold{stroke:var(--amber)} .pipe .ahg{fill:var(--amber)}
+.pipe .arrow.teal{stroke:var(--teal)} .pipe .aht{fill:var(--teal)}
 </style>
 </head>
 <body>
-<main>
 
+<nav><div class="wrap">
+  <a class="brand" href="#top">规则检索器</a>
+  <a href="#pipeline">流程</a>
+  <a href="#io">输入输出</a>
+  <a href="#rulebook">规则手册</a>
+  <a href="#evidence">证据</a>
+  <a href="#examples">实例</a>
+  <a href="#results">结果</a>
+  <a href="index.html" lang="en">English</a>
+</div></nav>
+
+<div class="wrap" id="top">
 <header>
   <h1>规则检索器的文艺复兴</h1>
   <p class="sub">在 31B 神经重排器之上，显式规则还能加什么</p>
-  <p class="byline">Teng Long，阿姆斯特丹大学。SCALE 2026 workshop 的工作。<a href="index.html" lang="en" style="margin-left:.5rem">English</a></p>
+  <p class="authors">Teng Long</p>
+  <p class="affil">阿姆斯特丹大学 &middot; SCALE 2026 workshop 的工作</p>
+  <div class="btns">
+    <a class="primary" href="poster.pdf">海报（PDF）</a>
+    <a href="https://github.com/Tenglon/rulebased-renaissance">代码</a>
+    <a href="index.html" lang="en">English</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>222</b><span>查询</span></div>
+    <div class="stat"><b>143,288</b><span>视频块</span></div>
+    <div class="stat"><b>0</b><span>训练次数</span></div>
+    <div class="stat"><b>0.4272&rarr;0.5735</b><span>nDCG@10</span></div>
+  </div>
 </header>
-
-<h2>这是什么</h2>
-<p class="lead">前沿大模型读一遍查询，为它写一份短规则手册：几条<span class="kw">提升 / 降级 / 撤回</span>规则。小模型冻结后执行这份手册，在已有神经排序的 top-50 上一次回答一个 yes/no。规则在见到任何测试数据之前写好，之后不再改。</p>
-
-<h2>任务</h2>
-<dl class="facts">
-  <div><dt>查询</dt><dd>222</dd></div>
-  <div><dt>视频块</dt><dd>143,288</dd></div>
-  <div><dt>数据集</dt><dd>MultiVENT 2.0</dd></div>
-  <div><dt>指标</dt><dd>nDCG@10</dd></div>
-</dl>
-<p class="note">多语种新闻视频上的事件级检索。</p>
-
-<h2>结果</h2>
-<div class="ladder">
-  <div class="row g1">
-    <div class="top"><span class="name">稠密检索基线</span><span class="val">0.3465</span></div>
-    <div class="track"><span class="fill" style="width:60.4%"></span></div>
-  </div>
-  <div class="row g1">
-    <div class="top"><span class="name">+ 视觉重排</span><span class="val">0.3911</span></div>
-    <div class="track"><span class="fill" style="width:68.2%"></span></div>
-  </div>
-  <div class="row g1">
-    <div class="top"><span class="name">31B 视觉语言重排器</span><span class="val">0.4272</span></div>
-    <div class="track"><span class="fill" style="width:74.5%"></span></div>
-  </div>
-  <div class="row g1">
-    <div class="top"><span class="name">+ 我们的规则手册</span><span class="val">0.4367</span></div>
-    <div class="track"><span class="fill" style="width:76.1%"></span></div>
-  </div>
-  <div class="gap"></div>
-  <div class="row g2">
-    <div class="top"><span class="name">与另一支队伍的重排器融合（RRF, k=1）</span><span class="val">0.5171</span></div>
-    <div class="track"><span class="fill" style="width:90.2%"></span></div>
-  </div>
-  <div class="row g2">
-    <div class="top"><span class="name">Gemma4 31B 全池重排</span><span class="val">0.5322</span></div>
-    <div class="track"><span class="fill" style="width:92.8%"></span></div>
-  </div>
-  <div class="row g2">
-    <div class="top"><span class="name">+ Kimi K2.7 claim 证据</span><span class="val">0.5735</span></div>
-    <div class="track"><span class="fill" style="width:100%"></span></div>
-  </div>
 </div>
-<p class="note legend">蓝色：在固定流水线上加规则。青色：同一套配方放大——更大的候选池，加上抽出来的 claim 证据。</p>
 
-<h2>两点发现</h2>
-<ol>
-  <li>规则手册和那支队伍的神经重排器，top-10 里只重合 3.3 个文档。一行 reciprocal rank fusion 就同时超过两者。常用的默认 k=60 反而<em>比任一单跑更差</em>（0.4621）；k=1 才有用，而且是留一法选出来的，不是在测试集上挑的。</li>
-  <li>规则在 31 条查询的小试验上调好，冻结，原样用到 222 条查询上，仍然有效。</li>
-</ol>
+<section id="pipeline"><div class="wrap">
+  <p class="kicker">流程</p>
+  <h2>进去一条查询，出来一份重排过的候选名单</h2>
+  <p class="lede">前沿大模型读一遍查询文本，为它写一份短规则手册。小模型冻结后执行这份手册，在已有排序的 top-50 上一次回答一个 yes/no。全程不训练；规则在见到任何测试数据之前就写好了。</p>
+  <figure class="fig figscroll"><svg viewBox="0 0 1180 430" xmlns="http://www.w3.org/2000/svg" class="pipe" role="img" aria-label="System diagram: a query and a candidate list go in, a rulebook is written, small models execute it, and a re-ordered ranking comes out">
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
+  </marker>
+</defs>
 
-<h2>海报</h2>
-<figure>
-  <a href="poster.pdf"><img class="poster" src="poster.png" width="900" height="1272" alt="海报：规则检索器的文艺复兴"></a>
-  <figcaption><a href="poster.pdf">poster.pdf</a> &middot; A0 竖版</figcaption>
+<!-- stage bands -->
+<rect x="18"  y="52" width="228" height="352" rx="10" class="band"/>
+<rect x="272" y="52" width="248" height="352" rx="10" class="band"/>
+<rect x="546" y="52" width="300" height="352" rx="10" class="band"/>
+<rect x="872" y="52" width="290" height="352" rx="10" class="band"/>
+
+<text x="32"  y="38" class="stage">INPUT</text>
+<text x="286" y="38" class="stage">① RULEBOOK  <tspan class="stage-sub">once per query · frontier LLM</tspan></text>
+<text x="560" y="38" class="stage">② EXECUTE  <tspan class="stage-sub">per clip · small frozen models</tspan></text>
+<text x="886" y="38" class="stage">③ MERGE → OUTPUT</text>
+
+<!-- INPUT: query card -->
+<rect x="36" y="72" width="192" height="104" rx="8" class="card"/>
+<text x="50" y="94" class="lbl">query · natural language</text>
+<text x="50" y="116" class="mono sm">“…something may have been</text>
+<text x="50" y="132" class="mono sm">blocking the camera. Give me</text>
+<text x="50" y="148" class="mono sm">a rundown of any obstructions</text>
+<text x="50" y="164" class="mono sm">to the feed…”</text>
+
+<!-- INPUT: candidates -->
+<rect x="36" y="196" width="192" height="188" rx="8" class="card"/>
+<text x="50" y="218" class="lbl">top-50 candidates</text>
+<text x="50" y="234" class="tiny">from an existing neural ranking</text>
+<g class="film">
+  <rect x="50" y="246" width="46" height="30" rx="3"/>
+  <rect x="102" y="246" width="46" height="30" rx="3"/>
+  <rect x="154" y="246" width="46" height="30" rx="3"/>
+  <rect x="50" y="282" width="46" height="30" rx="3"/>
+  <rect x="102" y="282" width="46" height="30" rx="3"/>
+  <rect x="154" y="282" width="46" height="30" rx="3"/>
+</g>
+<text x="50" y="336" class="tiny">143,288 clips · multilingual news video</text>
+<text x="50" y="356" class="tiny">evidence per clip:</text>
+<text x="50" y="374" class="chip-t">ASR</text><rect x="44" y="362" width="42" height="17" rx="4" class="chip-o"/>
+<text x="98" y="374" class="chip-t">OCR</text><rect x="92" y="362" width="44" height="17" rx="4" class="chip-o"/>
+<text x="148" y="374" class="chip-t">frames</text><rect x="142" y="362" width="60" height="17" rx="4" class="chip-o"/>
+
+<!-- arrow in -->
+<path d="M232,228 L268,228" class="arrow" marker-end="url(#ah)"/>
+
+<!-- RULEBOOK -->
+<rect x="290" y="72" width="212" height="52" rx="8" class="card accent"/>
+<text x="304" y="94" class="lbl">LLM reads the query text only</text>
+<text x="304" y="112" class="tiny">no video, no labels, no test data</text>
+<path d="M396,128 L396,150" class="arrow" marker-end="url(#ah)"/>
+
+<rect x="290" y="156" width="212" height="66" rx="8" class="rule-p"/>
+<text x="304" y="176" class="rule-h">PROMOTE</text>
+<text x="304" y="196" class="mono sm">same fixed camera ∧</text>
+<text x="304" y="212" class="mono sm">later event phase</text>
+
+<rect x="290" y="230" width="212" height="66" rx="8" class="rule-d"/>
+<text x="304" y="250" class="rule-h">DEMOTE</text>
+<text x="304" y="270" class="mono sm">recap-like ∧ editorial ∧</text>
+<text x="304" y="286" class="mono sm">¬ direct footage</text>
+
+<rect x="290" y="304" width="212" height="80" rx="8" class="rule-w"/>
+<text x="304" y="324" class="rule-h">WITHDRAW · guards</text>
+<text x="304" y="344" class="mono sm">re-ask in new words</text>
+<text x="304" y="360" class="mono sm">two judges must agree</text>
+<text x="304" y="376" class="mono sm">occlusion = geometry</text>
+
+<path d="M506,228 L542,228" class="arrow" marker-end="url(#ah)"/>
+
+<!-- EXECUTE -->
+<text x="566" y="80" class="tiny">for each clip × each rule whose precondition holds</text>
+<rect x="566" y="94" width="128" height="40" rx="8" class="card"/>
+<text x="580" y="112" class="lbl">rule + evidence</text>
+<text x="580" y="128" class="tiny">one question</text>
+
+<path d="M700,114 L734,114" class="arrow" marker-end="url(#ah)"/>
+<rect x="740" y="90" width="86" height="48" rx="8" class="card accent2"/>
+<text x="754" y="110" class="lbl">judge</text>
+<text x="754" y="128" class="tiny">frozen</text>
+
+<path d="M783,142 L783,168" class="arrow" marker-end="url(#ah)"/>
+<rect x="712" y="174" width="60" height="26" rx="13" class="yes"/>
+<text x="728" y="192" class="bit-y">yes</text>
+<rect x="784" y="174" width="60" height="26" rx="13" class="no"/>
+<text x="802" y="192" class="bit-n">no</text>
+<rect x="748" y="212" width="96" height="26" rx="13" class="abst"/>
+<text x="762" y="230" class="bit-a">abstain</text>
+<text x="566" y="230" class="tiny">no evidence for the</text>
+<text x="566" y="246" class="tiny">rule's precondition</text>
+<text x="566" y="262" class="tiny">⇒ the vote is dropped</text>
+
+<rect x="566" y="290" width="260" height="94" rx="8" class="card"/>
+<text x="580" y="312" class="lbl">votes accumulate per clip</text>
+<text x="580" y="334" class="mono sm">3 promote · 1 demote · 2 abstain</text>
+<text x="580" y="356" class="tiny">guards can withdraw a vote before it counts;</text>
+<text x="580" y="372" class="tiny">promote ∧ demote collision ⇒ back to neutral</text>
+
+<path d="M850,228 L866,228" class="arrow" marker-end="url(#ah)"/>
+
+<!-- MERGE / OUTPUT -->
+<rect x="890" y="72" width="118" height="94" rx="8" class="zone-p"/>
+<text x="904" y="94" class="zone-h">promote zone</text>
+<text x="904" y="116" class="tiny">moved up, stably</text>
+<rect x="890" y="176" width="118" height="70" rx="8" class="zone-h0"/>
+<text x="904" y="198" class="zone-h">hold</text>
+<text x="904" y="220" class="tiny">order untouched</text>
+<rect x="890" y="256" width="118" height="94" rx="8" class="zone-d"/>
+<text x="904" y="278" class="zone-h">demote zone</text>
+<text x="904" y="300" class="tiny">moved down</text>
+<text x="890" y="374" class="tiny">ranks 51+ never touched</text>
+
+<path d="M1014,210 L1038,210" class="arrow" marker-end="url(#ah)"/>
+
+<rect x="1046" y="72" width="100" height="278" rx="8" class="card"/>
+<text x="1058" y="94" class="lbl">re-ranked</text>
+<g class="outrow">
+  <rect x="1058" y="106" width="76" height="20" rx="4" class="hit"/>
+  <rect x="1058" y="132" width="76" height="20" rx="4"/>
+  <rect x="1058" y="158" width="76" height="20" rx="4"/>
+  <rect x="1058" y="184" width="76" height="20" rx="4"/>
+  <rect x="1058" y="210" width="76" height="20" rx="4"/>
+  <rect x="1058" y="236" width="76" height="20" rx="4"/>
+  <rect x="1058" y="262" width="76" height="20" rx="4"/>
+  <rect x="1058" y="288" width="76" height="20" rx="4"/>
+</g>
+<text x="1058" y="332" class="tiny">same 50 clips,</text>
+<text x="1058" y="346" class="tiny">better order</text>
+</svg>
 </figure>
+  <figcaption class="note">每条判决只有一个 bit，并且连同它依据的证据一起记录下来。找不到证据的规则弃权，而不是猜。</figcaption>
+</div></section>
 
-<h2>需要说明的</h2>
-<p>代码还没放出来，流水线在整理。榜是 workshop 内部的。每个数字都是单个数据集上的单次运行。</p>
+<section id="io"><div class="wrap">
+  <p class="kicker">输入输出</p>
+  <h2>它读什么、写什么，以及从不碰什么</h2>
+  <p class="lede">这条链只看得到查询、一份候选名单，以及每个视频块的三路证据。它从不读生成的字幕描述、相关性标注，或别的系统的打分 —— 正因如此，后面才能把任何东西叠上来。</p>
+  <figure class="fig figscroll"><svg viewBox="0 0 1180 386" xmlns="http://www.w3.org/2000/svg" class="pipe" role="img" aria-label="Left panel: what the rule chain reads and writes, and what it never reads. Right panel: how the same frozen chain composes with a second ranking and with richer evidence.">
+<!-- ============ PANEL A ============ -->
+<rect x="14" y="46" width="556" height="326" rx="10" class="band"/>
+<text x="28" y="34" class="stage">A · WHAT THE CHAIN READS AND WRITES</text>
 
-<h2>链接</h2>
-<ul class="links">
-  <li><a href="poster.pdf">海报（PDF）</a></li>
-  <li><a href="https://github.com/Tenglon/rulebased-renaissance">代码</a></li>
-  <li><a href="index.html" lang="en">English</a></li>
-</ul>
+<text x="34" y="72" class="colh">READS</text>
+<g class="okrow">
+  <rect x="34" y="82" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="99" class="sm">the query text</text>
+  <rect x="34" y="114" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="131" class="sm">a top-50 candidate list</text>
+  <rect x="34" y="146" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="163" class="sm">ASR transcript</text>
+  <rect x="34" y="178" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="195" class="sm">on-screen OCR</text>
+  <rect x="34" y="210" width="164" height="26" rx="6" class="in-ok"/><text x="46" y="227" class="sm">keyframes</text>
+</g>
 
-<footer>Teng Long &middot; 阿姆斯特丹大学 &middot; SCALE 2026</footer>
+<path d="M204,159 L236,159" class="arrow" marker-end="url(#ah2)"/>
+<rect x="242" y="112" width="112" height="94" rx="8" class="card accent"/>
+<text x="256" y="136" class="lbl">rule chain</text>
+<text x="256" y="156" class="tiny">frozen before</text>
+<text x="256" y="171" class="tiny">any test data</text>
+<text x="256" y="192" class="tiny">no gradients</text>
+<path d="M360,159 L392,159" class="arrow" marker-end="url(#ah2)"/>
 
-</main>
+<text x="398" y="72" class="colh">WRITES</text>
+<rect x="398" y="82" width="158" height="58" rx="6" class="out-b"/>
+<text x="410" y="103" class="sm b">a re-ordered top-50</text>
+<text x="410" y="123" class="tiny">ranks 51+ untouched</text>
+<rect x="398" y="150" width="158" height="72" rx="6" class="out-b"/>
+<text x="410" y="171" class="sm b">one yes/no verdict</text>
+<text x="410" y="189" class="tiny">per (clip, rule), with the</text>
+<text x="410" y="205" class="tiny">evidence it was based on</text>
+
+<rect x="34" y="256" width="522" height="98" rx="8" class="never"/>
+<text x="48" y="278" class="colh nv">NEVER READS</text>
+<g class="xrow">
+  <text x="48" y="302" class="sm nvt">✕ generated captions or claim text</text>
+  <text x="48" y="324" class="sm nvt">✕ any relevance judgement</text>
+  <text x="308" y="302" class="sm nvt">✕ training labels or gradients</text>
+  <text x="308" y="324" class="sm nvt">✕ other systems' scores</text>
+</g>
+<text x="48" y="346" class="tiny">— which is why it stays a black box that anything else can be stacked on.</text>
+
+<!-- ============ PANEL B ============ -->
+<rect x="598" y="46" width="568" height="326" rx="10" class="band"/>
+<text x="612" y="34" class="stage">B · HOW IT COMPOSES WITH EVERYTHING ELSE</text>
+
+<rect x="618" y="146" width="126" height="62" rx="8" class="card accent"/>
+<text x="632" y="170" class="lbl">rule chain</text>
+<text x="632" y="192" class="num navyn">0.4367</text>
+
+<!-- branch 1: fusion -->
+<path d="M748,166 C776,166 776,110 800,110" class="arrow gold" marker-end="url(#ah2g)"/>
+<rect x="806" y="82" width="150" height="56" rx="8" class="fuse"/>
+<text x="818" y="103" class="sm b">+ a second ranking</text>
+<text x="818" y="122" class="tiny">independent neural reranker</text>
+<path d="M960,110 L988,110" class="arrow gold" marker-end="url(#ah2g)"/>
+<rect x="994" y="82" width="152" height="56" rx="8" class="fuse"/>
+<text x="1006" y="102" class="tiny">RRF, k=1, equal weight</text>
+<text x="1006" y="126" class="num goldn">0.5171</text>
+
+<!-- branch 2: scale -->
+<path d="M748,190 C776,190 776,250 800,250" class="arrow teal" marker-end="url(#ah2t)"/>
+<rect x="806" y="222" width="150" height="56" rx="8" class="scale"/>
+<text x="818" y="243" class="sm b">stronger reranker</text>
+<text x="818" y="262" class="tiny">Gemma4 31B, full pool</text>
+<path d="M960,250 L988,250" class="arrow teal" marker-end="url(#ah2t)"/>
+<rect x="994" y="222" width="152" height="56" rx="8" class="scale"/>
+<text x="1006" y="242" class="tiny">then richer evidence</text>
+<text x="1006" y="266" class="num tealn">0.5322</text>
+
+<path d="M1070,282 L1070,306" class="arrow teal" marker-end="url(#ah2t)"/>
+<rect x="806" y="300" width="340" height="56" rx="8" class="scale"/>
+<text x="818" y="321" class="sm b">+ Kimi K2.7 claim evidence</text>
+<text x="818" y="340" class="tiny">trillion-parameter claim extractor</text>
+<text x="1064" y="336" class="num tealn">0.5735</text>
+
+<text x="618" y="240" class="tiny">the chain itself is</text>
+<text x="618" y="256" class="tiny">byte-identical in</text>
+<text x="618" y="272" class="tiny">every branch</text>
+
+<defs>
+  <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+  <marker id="ah2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahg"/></marker>
+  <marker id="ah2t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aht"/></marker>
+</defs>
+</svg>
+</figure>
+</div></section>
+
+<section id="rulebook"><div class="wrap">
+  <p class="kicker">规则手册</p>
+  <h2>三类规则</h2>
+  <p class="lede">规则按查询逐条生成，只依据查询文本。下面是反复出现的几类，按判官实际收到的形式引出。</p>
+  <div class="rules">
+    <div class="rc p"><h3>提升</h3><ul>
+      <li>事件身份 <b>&and;</b> 所求事实同时被证实</li>
+      <li>同一固定机位 <b>&and;</b> 更晚的事件阶段</li>
+    </ul></div>
+    <div class="rc d"><h3>降级</h3><ul>
+      <li>字幕指向另一个 <i>facet</i> —— 地点、日期、当事人</li>
+      <li>偏新闻回顾 <b>&and;</b> 编辑主导 <b>&and;</b> <b>&not;</b> 直接画面</li>
+    </ul></div>
+    <div class="rc w"><h3>撤回 &mdash; 护栏</h3><ul>
+      <li>换一种问法复核每条判决，不一致就撤回</li>
+      <li>画面类的票需要两个独立判官都同意</li>
+      <li>遮挡由纯几何判定，不用大模型</li>
+      <li>提升与降级相撞则回到中性</li>
+    </ul></div>
+  </div>
+  <p class="note" style="margin-top:.9rem">护栏只会拿掉票，不会造票。换个问法可以撤销一个决定，但永远不能凭空生成一个。</p>
+</div></section>
+
+<section id="evidence"><div class="wrap">
+  <p class="kicker">证据</p>
+  <h2>判官实际读到的是什么</h2>
+  <p class="lede">同一个视频块，不同系统索引的是完全不同的文本。这里把四路证据摊开 —— 达沃市的一路固定街头摄像头，要找的事件是<b>镜头被挡住</b>。
+
+  <figure class="fig" style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
+    <div style="width:min(360px,100%)">
+      <video class="evid-vid" src="assets/clips/VhIupFbzxT2o_nOm_0000.mp4" poster="assets/frames/VhIupFbzxT2o_nOm_0000.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Davao street camera; a light cloth rises and covers the lens"></video>
+      <p class="playhint">取自 00:40 的 6 秒片段 —— 镜头被遮住的那一刻</p>
+    </div>
+    <div style="flex:1;min-width:15rem">
+      <p style="margin:0 0 .4rem"><code>VhIupFbzxT2o_nOm_0000</code></p>
+      <p class="note" style="margin:0">140 秒无声路况画面。时间戳和 &ldquo;JazBaz Philippines&rdquo; 水印烧录在画面里。中途有人拿着浅色布擦拭镜头、挡住了视野。这一刻正是查询要问的东西 —— 也是下面大多数通道漏掉的东西。</p>
+    </div>
+  </figure>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">语音转写（ASR）</span><span class="chan-by">我们的通道</span><span class="chan-len">0 字符</span></div>
+    <div class="bar"><i style="width:0%;background:var(--rose)"></i></div>
+    <p class="note" style="margin:0">空的。这路画面没有语音。对这个视频块来说，这个通道根本不存在。</p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">屏幕文字（OCR）</span><span class="chan-by">我们的通道</span><span class="chan-len">原始 6,703 字符 &rarr; 去掉版面坐标后 1,421</span></div>
+    <div class="bar"><i style="width:21%;background:var(--navy)"></i></div>
+    <div class="q">Sat 09-08-2025 01:21:57 PM  DAYTS 1638  JazBaz Philippines |
+Sat 09-08-2025 01:22:02 PM  JazBaz Philippines |
+Sat 09-08-2025 01:22:07 PM  JazBaz Philippines | &hellip;</div>
+    <p class="verdict">每五秒重复一次同样的时间戳加水印。它把<b>在哪</b>和<b>何时</b>钉得很死，却完全没说<b>发生了什么</b>。<span class="miss">遮挡：只字未提。</span></p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">Silver claims</span><span class="chan-by">另一支队伍的通道 &middot; 编号的画面事实</span><span class="chan-len">4,150 字符 &middot; 50 条</span></div>
+    <div class="bar"><i style="width:100%;background:var(--faint)"></i></div>
+    <div class="q">14. At 01:22:28 PM, a person with dark hair and a white shirt enters
+    the frame from the bottom right, partially obscuring the view.
+16. A person wearing a white head covering (hijab) appears in the
+    foreground, obscuring the view for a significant portion of the video.</div>
+    <p class="verdict"><span class="hit">遮挡：提到了，两次。</span>这个列表被写到固定的 50 条配额，所以尾部素材耗尽 —— 第 25&ndash;50 条把同一句关于摩托车的描述循环了 26 遍。</p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">视频摘要</span><span class="chan-by">另一支队伍的通道 &middot; Qwen3-Omni，帧 + 前 30 秒音频</span><span class="chan-len">2,512 字符</span></div>
+    <div class="bar"><i style="width:60%;background:var(--faint)"></i></div>
+    <div class="q">This video captures a typical, bustling street scene in a city in the
+Philippines. The primary activity is the flow of traffic&hellip;</div>
+    <p class="verdict">很流畅，还推理出了正确的国家。但它描述的是"这是个什么地方"，不是那件事。<span class="miss">遮挡：从未提及。</span></p>
+  </div>
+
+  <div class="chan">
+    <div class="chan-top"><span class="chan-name">Kimi K2.7 claims</span><span class="chan-by">我们最新的通道 &middot; 16 帧，一次生成</span><span class="chan-len">765 字符 &middot; 8 条</span></div>
+    <div class="bar"><i style="width:18%;background:var(--teal)"></i></div>
+    <div class="q">2. The top-right timestamp reads "Sat 09-08-2025" and ranges from
+   01:21:54 PM to 01:24:09 PM across the sequence.
+4. A person holding a light-colored cloth partially covers the camera
+   lens in frames 5-8, 12, 14, and 16.</div>
+    <p class="verdict"><span class="hit">遮挡：写成了带帧号的事实。</span>比 silver claims 短六倍，而且说完就停，不去凑配额。它还把从屏幕上读到的身份信息直接写进了断言里。</p>
+  </div>
+
+  <p class="note" style="margin-top:1.1rem">这就是结果表最后三行的全部理由。判官模型一直没变，变的是它拿到的证据究竟覆盖了这段视频的多少。</p>
+</div></section>
+
+<section id="examples"><div class="wrap">
+  <p class="kicker">实例</p>
+  <h2>规则赢在哪，又输在哪</h2>
+  <p class="lede">从 222 条里挑两条，列出各自排序的头部。每一格是检索到的视频块的 6 秒片段，循环无声。绿框表示评估员判定为相关。</p>
+
+  <div class="ex">
+    <div class="ex-q">
+      <div class="qid">查询 206 &middot; 直播摄像头运维 &middot; 规则赢</div>
+      <p>&ldquo;我在查我们达沃市摄像头的实时画面&hellip;&hellip;看起来有什么东西挡住了镜头。给我一份完整的遮挡说明：发生了什么、什么时候开始、挡住了画面的多少、以及遮挡是否自行解除。&rdquo;<span class="note">（原文为英文，此处为译文）</span></p>
+    </div>
+    <div class="runs">
+      <div class="run">
+        <h4>规则链</h4>
+        <div class="score">nDCG@10 = 1.000</div>
+        <div class="shots">
+          <div class="shot gold"><video src="assets/clips/VhIupFbzxT2o_nOm_0000.mp4" poster="assets/frames/VhIupFbzxT2o_nOm_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Davao street camera, view partly blocked"></video><div class="cap"><span class="rk">#1</span> 达沃画面，镜头被挡</div></div>
+          <div class="shot"><video src="assets/clips/P2gwJbUAypFuA95b_0000.mp4" poster="assets/frames/P2gwJbUAypFuA95b_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Same Davao camera on a different day"></video><div class="cap"><span class="rk">#2</span> 同一摄像头，另一天</div></div>
+        </div>
+      </div>
+      <div class="run">
+        <h4>神经重排器</h4>
+        <div class="score">nDCG@10 = 0.000</div>
+        <div class="shots">
+          <div class="shot"><video src="assets/clips/bZ8QttPoCbNsEKZ1_0000.mp4" poster="assets/frames/bZ8QttPoCbNsEKZ1_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Night webcam in San Francisco"></video><div class="cap"><span class="rk">#1</span> 旧金山，夜间</div></div>
+          <div class="shot"><video src="assets/clips/R8TRqmtRZtNH0wFb_0001.mp4" poster="assets/frames/R8TRqmtRZtNH0wFb_0001.jpg" autoplay loop muted playsinline preload="none" aria-label="Brazilian webcam showing a camera-repositioning notice"></video><div class="cap"><span class="rk">#2</span> 巴西：&ldquo;摄像头需重新定位&rdquo;</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ex-note">神经重排器找到的是<em>关于</em>摄像头出问题的片段 —— 其中一条是巴西的画面，字幕在道歉说摄像头因施工需要重新定位。主题对，事件不对。那条"字幕是否指向另一个地点、日期或当事人"的规则，正好把它拿掉。</div>
+  </div>
+
+  <div class="ex">
+    <div class="ex-q">
+      <div class="qid">查询 195 &middot; 公共空间管理者 &middot; 规则输</div>
+      <p>&ldquo;我需要一份关于时代广场步行区有组织集会的报告&hellip;&hellip;人群规模、现场出现的旗帜、横幅或国家象征，以及活动中听到的口号、标语或发言。&rdquo;<span class="note">（原文为英文，此处为译文）</span></p>
+    </div>
+    <div class="runs">
+      <div class="run">
+        <h4>规则链</h4>
+        <div class="score">nDCG@10 = 0.237 &middot; 第一个命中在第 5 位</div>
+        <div class="shots">
+          <div class="shot"><video src="assets/clips/ayqt6iljVAS7cHLj_0000.mp4" poster="assets/frames/ayqt6iljVAS7cHLj_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Times Square daytime crowd with placards"></video><div class="cap"><span class="rk">#1</span> 白天人群，举牌</div></div>
+          <div class="shot gold"><video src="assets/clips/7y05_jBEIPnv1wms_0000.mp4" poster="assets/frames/7y05_jBEIPnv1wms_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Times Square night rally with flags"></video><div class="cap"><span class="rk">#5</span> 夜间集会，旗帜</div></div>
+        </div>
+      </div>
+      <div class="run">
+        <h4>神经重排器</h4>
+        <div class="score">nDCG@10 = 1.000</div>
+        <div class="shots">
+          <div class="shot gold"><video src="assets/clips/7y05_jBEIPnv1wms_0000.mp4" poster="assets/frames/7y05_jBEIPnv1wms_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Times Square night rally with flags"></video><div class="cap"><span class="rk">#1</span> 夜间集会，旗帜</div></div>
+          <div class="shot gold"><video src="assets/clips/Tpu1baZAQ9iHdsEP_0000.mp4" poster="assets/frames/Tpu1baZAQ9iHdsEP_0000.jpg" autoplay loop muted playsinline preload="none" aria-label="Mass yoga event on the closed plaza"></video><div class="cap"><span class="rk">#2</span> 广场上的集体瑜伽</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ex-note">两个相关片段都是同一固定机位拍到的人群，而查询问的是口号和现场发言。我们这两个块都没有转写文本，OCR 里是广告牌文字。规则根本无处着力。把两份排序融合起来，两个都能救回。</div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <p class="kicker">结果</p>
+  <h2>222 条查询上的 nDCG@10</h2>
+  <div class="narrow">
+  <div class="row g1"><div class="top"><span class="name">稠密检索基线</span><span class="val">0.3465</span></div><div class="track"><span class="fill" style="width:60.4%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">+ 视觉重排</span><span class="val">0.3911</span></div><div class="track"><span class="fill" style="width:68.2%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">31B 视觉语言重排器</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
+  <div class="row g1"><div class="top"><span class="name">+ 叠上规则手册</span><span class="val">0.4367</span></div><div class="track"><span class="fill" style="width:76.1%"></span></div></div>
+  <div class="gap"></div>
+  <div class="row g2"><div class="top"><span class="name">与第二份排序融合（RRF, k=1）</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name">Gemma4 31B 全池重排</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name">+ Kimi K2.7 claim 证据</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <p class="note" style="margin-top:.9rem">蓝色：在固定流水线上加规则。青色：同一条冻结的链，配更强的重排器和更好的证据。</p>
+  </div>
+
+  <h2 style="margin-top:2.4rem;font-size:1.2rem">按查询类别</h2>
+  <table>
+    <thead><tr><th>系统</th><th>全部</th><th>unbiased</th><th>biased</th><th>anomaly</th></tr></thead>
+    <tbody>
+      <tr><td>规则链</td><td>0.4367</td><td>0.4192</td><td>0.4251</td><td>0.5067</td></tr>
+      <tr><td>神经重排器</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
+      <tr><td>RRF 融合 (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
+      <tr class="scale"><td>Gemma4 31B，全池</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
+      <tr class="scale"><td>+ Kimi K2.7 claims</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
+      <tr class="scale"><td>+ 叠加式证据</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:.7rem">anomaly 类查询问的是摄像头黑屏、被遮挡或其他异常。规则是在另一批 31 条查询的小试验上调好的，冻结后原样用在这里。</p>
+
+  <h2 style="margin-top:2.4rem;font-size:1.2rem">关于融合两份排序</h2>
+  <p class="narrow">规则链和神经重排器的 top-10 只重合 3.3 个文档。一行 reciprocal rank fusion 就同时超过两者。常用的默认 <code>k=60</code> 反而<em>比任一单跑还差</em>（0.4621）—— 两个头部几乎不相交时，融合必须信任各自的最靠前排名。<code>k=1</code> 才有用，而且是用留一法选出来的，不是在测试分数上挑的。</p>
+</div></section>
+
+<section id="about"><div class="wrap narrow">
+  <p class="kicker">需要说明的</p>
+  <h2>这不是什么</h2>
+  <p>代码还没放出来，流水线在整理。榜是 workshop 内部的。每个数字都是单个数据集上的单次运行；规则也只是某一个前沿模型写出来的 —— 换一个作者，会写出另一份手册。</p>
+  <p class="cite" style="margin-top:1.6rem">Teng Long. <i>The Renaissance of the Rule-Based Retriever: What Explicit Rules Still Add to a 31B Neural Reranker.</i> SCALE 2026 workshop poster.</p>
+</div></section>
+
+<div class="wrap"><footer>
+  <span>Teng Long &middot; 阿姆斯特丹大学</span>
+  <span><a href="poster.pdf">海报</a> &middot; <a href="https://github.com/Tenglon/rulebased-renaissance">代码</a> &middot; <a href="index.html" lang="en">English</a></span>
+</footer></div>
+
 </body>
 </html>
