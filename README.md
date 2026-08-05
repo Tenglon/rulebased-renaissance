@@ -1,10 +1,10 @@
 # The Renaissance of the Rule-Based Retriever
 
-Rules written by a frontier LLM, executed by small frozen models, sitting on top of a neural reranker for event-centric video retrieval.
+Query-specific rules, frozen judges, and cited report generation for event-centric video retrieval.
 
 ## What it does
 
-For each query, a frontier LLM writes a short rulebook — promote / demote / withdraw rules — from the query text alone. Small models execute each rule as a single yes/no judgement over the top-50 of an existing ranking. Verdicts merge into promote / hold / demote zones. Ranks 51+ are untouched.
+For each query, a language model writes a short rulebook — promote / demote / withdraw rules — from the query text alone. Frozen judges execute each rule as a single yes/no decision over the top-50 of an existing ranking. Verdicts merge into promote / hold / demote zones. Ranks 51+ are untouched.
 
 ## Rule families
 
@@ -25,10 +25,21 @@ nDCG@10 on 222 queries, MultiVENT 2.0 raw (143,288 clips).
 | 31B VL reranker | 0.4272 |
 | + rulebook | 0.4367 |
 | + RRF fusion (k=1) with another team's reranker | 0.5171 |
-| Gemma4 31B full-pool rerank | 0.5322 |
-| + Kimi K2.7 claim evidence | 0.5735 |
+| Alex claims + Clare summary | 0.5322 |
+| replace both with Kimi captions + claims | 0.5436 |
+| keep Alex + Clare and append Kimi | 0.5735 |
 
 Rules were tuned on a 31-query pilot, frozen, and applied unchanged to the 222-query set.
+
+The evidence ablation is additive: Kimi-only evidence improves the Alex/Clare setup by 0.0114, while keeping all three sources improves it by 0.0413. These runs do not include rule fusion; Kimi's interaction with the rule layer has not yet been measured.
+
+## Downstream RAG
+
+The same retrieval stack feeds cited report generation. The best citation-first run reaches **0.373 CiteF1**, compared with 0.334 for the best oracle-retrieval entry and 0.174 for the previous non-oracle record; specificity is 0.99.
+
+The retriever returns top-k once. Generation extracts cited atomic facts separately from each clip. A deterministic pass restores retrieval order, removes duplicates, and preserves source citations; it does not run a second report-generation pass.
+
+[Open the RAG result sheet (PDF)](assets/rag-results.pdf).
 
 ## Status
 
