@@ -126,6 +126,7 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 .track{background:var(--band);border:1px solid var(--rule);border-radius:4px;height:.75rem;overflow:hidden}
 .fill{display:block;height:100%}
 .g1 .fill{background:var(--navy)} .g1 .val{color:var(--navy)}
+.gf .fill{background:var(--amber)} .gf .val{color:var(--amber)}
 .g2 .fill{background:var(--teal)} .g2 .val{color:var(--teal)}
 .gap{height:.5rem}
 
@@ -433,8 +434,8 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 <!-- branch 1: fusion -->
 <path d="M748,166 C776,166 776,110 800,110" class="arrow gold" marker-end="url(#ah2g)"/>
 <rect x="806" y="82" width="150" height="56" rx="8" class="fuse"/>
-<text x="818" y="103" class="sm b">+ a second ranking</text>
-<text x="818" y="122" class="tiny">independent neural reranker</text>
+<text x="818" y="103" class="sm b">+ LSR + neural reranker</text>
+<text x="818" y="122" class="tiny">independent ranking · 0.4855</text>
 <path d="M960,110 L988,110" class="arrow gold" marker-end="url(#ah2g)"/>
 <rect x="994" y="82" width="152" height="56" rx="8" class="fuse"/>
 <text x="1006" y="102" class="tiny">RRF, k=1, equal weight</text>
@@ -453,12 +454,12 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 <path d="M1070,282 L1070,306" class="arrow teal" marker-end="url(#ah2t)"/>
 <rect x="806" y="300" width="340" height="56" rx="8" class="scale"/>
 <text x="818" y="321" class="sm b">+ Kimi K2.7 evidence</text>
-<text x="818" y="340" class="tiny">captions + concise visual claims</text>
+<text x="818" y="340" class="tiny">all claims · 3-run candidate union</text>
 <text x="1064" y="336" class="num tealn">0.5735</text>
 
-<text x="618" y="240" class="tiny">the Kimi branch</text>
-<text x="618" y="256" class="tiny">does not include</text>
-<text x="618" y="272" class="tiny">the rule chain</text>
+<text x="618" y="240" class="tiny">rules off + all claims</text>
+<text x="618" y="256" class="tiny">TL31B pool: 0.5483</text>
+<text x="618" y="272" class="tiny">+ candidate union: 0.5735</text>
 
 <defs>
   <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
@@ -467,7 +468,7 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
 </defs>
 </svg>
 </figure>
-  <p class="note" style="margin-top:.65rem">融合分支包含 rule chain；0.5322&ndash;0.5735 是另一组不带 rules 的 evidence ablation。</p>
+  <p class="note" style="margin-top:.65rem">融合分支把 rule chain 与 LSR + neural ranking 合并。青色分支不含 v17 rule chain：all claims 在 TL31B 候选池上为 0.548339，扩展到三路候选并集后为 0.5735。</p>
 </div></section>
 
 <section id="rulebook"><div class="wrap">
@@ -622,10 +623,12 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   <div class="row g1"><div class="top"><span class="name">31B 视觉语言重排器</span><span class="val">0.4272</span></div><div class="track"><span class="fill" style="width:74.5%"></span></div></div>
   <div class="row g1"><div class="top"><span class="name">+ 叠上规则手册</span><span class="val">0.4367</span></div><div class="track"><span class="fill" style="width:76.1%"></span></div></div>
   <div class="gap"></div>
-  <div class="row g2"><div class="top"><span class="name">与第二份排序融合（RRF, k=1）</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
+  <div class="row gf"><div class="top"><span class="name">LSR + neural reranker</span><span class="val">0.4855</span></div><div class="track"><span class="fill" style="width:84.7%"></span></div></div>
+  <div class="row gf"><div class="top"><span class="name">Rule chain + LSR/neural ranking（RRF, k=1）</span><span class="val">0.5171</span></div><div class="track"><span class="fill" style="width:90.2%"></span></div></div>
   <div class="row g2"><div class="top"><span class="name">Alex claims + Clare 摘要</span><span class="val">0.5322</span></div><div class="track"><span class="fill" style="width:92.8%"></span></div></div>
-  <div class="row g2"><div class="top"><span class="name">保留 Alex + Clare，再追加 Kimi</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
-  <p class="note" style="margin-top:.9rem">蓝色：在固定流水线上加规则。青色：分别改变重排器或 evidence 的独立实验。</p>
+  <div class="row g2"><div class="top"><span class="name">Rules off + all claims（TL31B 候选池）</span><span class="val">0.548339</span></div><div class="track"><span class="fill" style="width:95.6%"></span></div></div>
+  <div class="row g2"><div class="top"><span class="name">+ 三路候选并集</span><span class="val">0.5735</span></div><div class="track"><span class="fill" style="width:100%"></span></div></div>
+  <p class="note" style="margin-top:.9rem">蓝色：冻结的规则流水线。金色：LSR/neural ranking 与提交级融合。青色：31B evidence 实验；“rules off” 同时排除 v17 rule chain 和跨系统候选并集。</p>
   </div>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">证据消融</h2>
@@ -635,24 +638,25 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
     <div class="ab-row"><span class="ab-key">B</span><span class="ab-name">两者都替换成 Kimi captions + claims</span><span class="ab-score">0.5436</span></div>
     <div class="ab-row best"><span class="ab-key">C</span><span class="ab-name">保留 Alex + Clare，再追加 Kimi</span><span class="ab-score">0.5735</span></div>
   </div>
-  <p class="note narrow" style="margin-top:.75rem">替换方案比 A 高 0.0114；叠加方案比 A 高 0.0413，也比替换方案高 0.0299。这三组都没有融合 rule chain；严格配对的 Kimi + rules 结果尚未运行。</p>
+  <p class="note narrow" style="margin-top:.75rem">三组 evidence ablation 使用同一份三路候选并集。替换方案比 A 高 0.0114；叠加方案比 A 高 0.0413，也比替换方案高 0.0299。去掉候选并集后，C 对应的 rules-off + all-claims 结果为 0.548339。</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">按查询类别</h2>
   <div class="figscroll"><table>
     <thead><tr><th>系统</th><th>全部</th><th>unbiased</th><th>biased</th><th>anomaly</th></tr></thead>
     <tbody>
       <tr><td>规则链</td><td>0.4367</td><td>0.4192</td><td>0.4251</td><td>0.5067</td></tr>
-      <tr><td>神经重排器</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
-      <tr><td>RRF 融合 (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
+      <tr><td>LSR + neural reranker</td><td>0.4855</td><td>0.4921</td><td>0.4876</td><td>0.4642</td></tr>
+      <tr><td>Rule chain + LSR/neural RRF (k=1)</td><td>0.5171</td><td>0.5180</td><td>0.5028</td><td>0.5494</td></tr>
       <tr class="scale"><td>Alex claims + Clare 摘要</td><td>0.5322</td><td>0.5462</td><td>0.5229</td><td>0.5210</td></tr>
       <tr class="scale"><td>只用 Kimi captions + claims</td><td>0.5436</td><td>0.5575</td><td>0.5164</td><td>0.5757</td></tr>
-      <tr class="scale"><td>Alex + Clare + Kimi</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
+      <tr class="scale"><td>Rules off + all claims（TL31B 候选池）</td><td>0.5483</td><td>0.5374</td><td>0.5320</td><td>0.6144</td></tr>
+      <tr class="scale"><td>All claims + 三路候选并集</td><td>0.5735</td><td>0.5785</td><td>0.5580</td><td>0.5990</td></tr>
     </tbody>
   </table></div>
   <p class="note" style="margin-top:.7rem">anomaly 类查询问的是摄像头黑屏、被遮挡或其他异常。规则是在另一批 31 条查询的小试验上调好的，冻结后原样用在这里。</p>
 
   <h2 style="margin-top:2.4rem;font-size:1.2rem">关于融合两份排序</h2>
-  <p class="narrow">规则链和神经重排器的 top-10 只重合 3.3 个文档。一行 reciprocal rank fusion 就同时超过两者。常用的默认 <code>k=60</code> 反而<em>比任一单跑还差</em>（0.4621）—— 两个头部几乎不相交时，融合必须信任各自的最靠前排名。<code>k=1</code> 才有用，而且是用留一法选出来的，不是在测试分数上挑的。</p>
+  <p class="narrow">规则链和 LSR + neural reranker 的 top-10 只重合 3.3 个文档。一行 reciprocal rank fusion 就同时超过两者。常用的默认 <code>k=60</code> 反而<em>比任一单跑还差</em>（0.4621）—— 两个头部几乎不相交时，融合必须信任各自的最靠前排名。<code>k=1</code> 才有用，而且是用留一法选出来的，不是在测试分数上挑的。</p>
 </div></section>
 
 <section id="rag"><div class="wrap">
