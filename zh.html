@@ -684,6 +684,31 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
 </div></section>
 
+<section id="rag"><div class="wrap">
+  <p class="kicker">下游 RAG</p>
+  <h2>从检索结果到带引用的报告</h2>
+  <p class="lede">我们也评测了带引用报告生成。citation-first 的最佳结果达到 0.373 CiteF1，超过此前的 non-oracle 纪录，也超过直接获得 gold clips 的最佳系统。</p>
+
+  <div class="rag-metrics" aria-label="RAG 主要指标">
+    <div class="rag-metric"><b>0.373</b><span>我们的最高 CiteF1</span></div>
+    <div class="rag-metric"><b>0.334</b><span>Oracle Retriever 最佳结果</span></div>
+    <div class="rag-metric"><b>0.174</b><span>此前 non-oracle 纪录</span></div>
+    <div class="rag-metric"><b>0.99</b><span>Specificity</span></div>
+  </div>
+
+  <figure class="rag-figure">
+    <a href="assets/rag-results.pdf" aria-label="打开高清 PDF 版 RAG 结果图">
+      <img src="assets/rag-results.webp" width="1920" height="1080" loading="lazy" alt="RAG 结果图：CiteF1 排名、引用与信息的 precision-recall 平面">
+    </a>
+    <figcaption>两个平面都画出了四个内部结果：citation-first 与 balanced 各两组，其中加号表示升级后的 evidence。点击图片可打开 PDF。</figcaption>
+  </figure>
+
+  <div class="rag-note">
+    <div><h3>报告怎样生成</h3><p>检索器一次返回 top-k。生成模型分别从每个视频块中提取带引用的原子事实；随后按检索顺序排列、去重，并保留每条事实的来源引用。这里没有第二次 report rewrite。</p></div>
+    <div><h3>图怎样读</h3><p>实心绿点是 citation-first，空心绿点是 balanced；加号表示 evidence 升级。Citation 和 Information 两个平面共用同一套 legend。</p></div>
+  </div>
+</div></section>
+
 <section id="about"><div class="wrap narrow">
   <p class="kicker">需要说明的</p>
   <h2>这不是什么</h2>

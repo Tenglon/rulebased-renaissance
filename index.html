@@ -684,6 +684,31 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
 </div></section>
 
+<section id="rag"><div class="wrap">
+  <p class="kicker">Downstream RAG</p>
+  <h2>From ranked clips to cited reports</h2>
+  <p class="lede">We also evaluated cited report generation. Our best citation-first run reaches 0.373 CiteF1, above the previous non-oracle record and the best entry that receives gold clips.</p>
+
+  <div class="rag-metrics" aria-label="RAG headline metrics">
+    <div class="rag-metric"><b>0.373</b><span>our best CiteF1</span></div>
+    <div class="rag-metric"><b>0.334</b><span>best with oracle retrieval</span></div>
+    <div class="rag-metric"><b>0.174</b><span>previous non-oracle record</span></div>
+    <div class="rag-metric"><b>0.99</b><span>specificity</span></div>
+  </div>
+
+  <figure class="rag-figure">
+    <a href="assets/rag-results.pdf" aria-label="Open the RAG results as a full-resolution PDF">
+      <img src="assets/rag-results.webp" width="1920" height="1080" loading="lazy" alt="RAG results showing CiteF1 records and citation and information precision-recall planes">
+    </a>
+    <figcaption>Four in-house runs are shown on both planes: citation-first and balanced generation, each with and without upgraded evidence. Click the figure for the PDF.</figcaption>
+  </figure>
+
+  <div class="rag-note">
+    <div><h3>Report construction</h3><p>The retriever returns top-k once. Generation extracts cited atomic facts separately from each clip. A deterministic pass restores retrieval order, removes duplicates, and keeps each source citation. There is no second generation pass.</p></div>
+    <div><h3>How to read the plots</h3><p>Filled green points are citation-first runs; hollow points are balanced runs. A plus sign marks upgraded evidence. The same legend applies to the citation and information planes.</p></div>
+  </div>
+</div></section>
+
 <section id="about"><div class="wrap narrow">
   <p class="kicker">Caveats</p>
   <h2>What this is not</h2>
