@@ -1,4 +1,4 @@
-# The Renaissance of the Rule-Based Retriever
+# Rules-Based Reranker at Scale
 
 Query-specific rules, frozen judges, and cited report generation for event-centric video retrieval.
 
@@ -28,12 +28,12 @@ nDCG@10 on 222 queries, MultiVENT 2.0 raw (143,288 clips).
 | rule chain + LSR/neural ranking (RRF, k=1) | 0.5171 |
 | Alex claims + Clare summary | 0.5322 |
 | replace both with Kimi captions + claims | 0.5436 |
-| rules off + all claims (TL31B pool) | 0.548339 |
-| all claims + rules | 0.5735 |
+| rules off + all claims (TL31B pool) | 0.5483 |
+| all claims + rules* | 0.5735 |
 
 Rules were tuned on a 31-query pilot, frozen, and applied unchanged to the 222-query set.
 
-The three evidence ablations use the same rule fusion. Kimi-only evidence improves the Alex/Clare setup by 0.0114, while keeping all sources improves it by 0.0413. With rules off, the all-claims run is 0.548339.
+*Different rules.* The three evidence ablations use the same rule fusion. Kimi-only evidence improves the Alex/Clare setup by 0.0114, while keeping all sources improves it by 0.0413. With rules off, the all-claims run is 0.5483.
 
 ## Downstream RAG
 
