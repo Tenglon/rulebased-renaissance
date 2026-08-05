@@ -85,6 +85,16 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 .rc li:last-child{margin-bottom:0}
 
 /* evidence channels */
+.evidence-disclosure{margin:1.35rem 0 0;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
+.evidence-disclosure summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem;cursor:pointer;list-style:none;color:var(--ink)}
+.evidence-disclosure summary::-webkit-details-marker{display:none}
+.evidence-disclosure summary::after{content:"+";font-size:1.45rem;font-weight:400;line-height:1;color:var(--teal)}
+.evidence-disclosure[open] summary{border-bottom:1px solid var(--rule)}
+.evidence-disclosure[open] summary::after{content:"−"}
+.evidence-disclosure summary b{display:block;font-size:1rem}
+.evidence-disclosure summary small{display:block;margin-top:.18rem;color:var(--muted);font-size:.82rem;font-weight:400}
+.evidence-disclosure summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:5px}
+.evidence-disclosure-body{padding:1rem 1.1rem 1.2rem}
 .chan{border:1px solid var(--rule);border-radius:5px;background:var(--card);padding:1rem 1.1rem;margin-bottom:.75rem}
 .chan-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem .8rem;margin-bottom:.5rem}
 .chan-name{font-weight:700;font-size:1rem}
@@ -515,6 +525,10 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
   <h2>判官实际读到的是什么</h2>
   <p class="lede">同一个视频块，不同系统索引的是完全不同的文本。这里把四路证据摊开 —— 达沃市的一路固定街头摄像头，要找的事件是<b>镜头被挡住</b>。</p>
 
+  <details class="evidence-disclosure">
+    <summary><span><b>比较几路证据</b><small>Kimi claims 与 Alex claims、Clare summary、OCR 和 ASR</small></span></summary>
+    <div class="evidence-disclosure-body">
+
   <figure class="fig" style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
     <div style="width:min(360px,100%)">
       <video class="evid-vid" src="assets/clips/VhIupFbzxT2o_nOm_0000.mp4" poster="assets/frames/VhIupFbzxT2o_nOm_0000.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Davao street camera; a light cloth rises and covers the lens"></video>
@@ -598,6 +612,8 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
   <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>不是彼此改写：</b>Kimi&rarr;Alex 的规范化完全匹配率为 0.07%，Kimi&rarr;Clare 为 0.11%，Clare&rarr;Alex 为 0%。token Jaccard &ge; 0.5 时，对应比例为 6.61%、2.65% 和 1.36%。</p>
   <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>相同编码器的单通道检索：</b>Clare summaries 为 0.3725 nDCG@10 / 0.6454 R@100；Alex claims 为 0.3441 / 0.5588。长叙事和密集画面清单都有价值，紧凑的 Kimi 通道补的是另一类证据。</p>
+    </div>
+  </details>
 </div></section>
 
 <section id="examples"><div class="wrap">

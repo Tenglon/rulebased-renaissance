@@ -85,6 +85,16 @@ figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem}
 .rc li:last-child{margin-bottom:0}
 
 /* evidence channels */
+.evidence-disclosure{margin:1.35rem 0 0;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
+.evidence-disclosure summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem;cursor:pointer;list-style:none;color:var(--ink)}
+.evidence-disclosure summary::-webkit-details-marker{display:none}
+.evidence-disclosure summary::after{content:"+";font-size:1.45rem;font-weight:400;line-height:1;color:var(--teal)}
+.evidence-disclosure[open] summary{border-bottom:1px solid var(--rule)}
+.evidence-disclosure[open] summary::after{content:"−"}
+.evidence-disclosure summary b{display:block;font-size:1rem}
+.evidence-disclosure summary small{display:block;margin-top:.18rem;color:var(--muted);font-size:.82rem;font-weight:400}
+.evidence-disclosure summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:5px}
+.evidence-disclosure-body{padding:1rem 1.1rem 1.2rem}
 .chan{border:1px solid var(--rule);border-radius:5px;background:var(--card);padding:1rem 1.1rem;margin-bottom:.75rem}
 .chan-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem .8rem;margin-bottom:.5rem}
 .chan-name{font-weight:700;font-size:1rem}
@@ -515,6 +525,10 @@ svg.pipe{min-width:960px;width:100%;height:auto;display:block}
   <h2>What a judge actually reads</h2>
   <p class="lede">Different systems index different text for the same clip. Here are all four channels for one clip &mdash; a fixed street camera in Davao City, where the event being searched for is <b>the camera view getting blocked</b>.</p>
 
+  <details class="evidence-disclosure">
+    <summary><span><b>Compare the evidence channels</b><small>Kimi claims alongside Alex claims, Clare summary, OCR, and ASR</small></span></summary>
+    <div class="evidence-disclosure-body">
+
   <figure class="fig" style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
     <div style="width:min(360px,100%)">
       <video class="evid-vid" src="assets/clips/VhIupFbzxT2o_nOm_0000.mp4" poster="assets/frames/VhIupFbzxT2o_nOm_0000.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Davao street camera; a light cloth rises and covers the lens"></video>
@@ -598,6 +612,8 @@ Philippines. The primary activity is the flow of traffic&hellip;</div>
   </div>
   <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>Not rewrites:</b> exact normalized overlap is 0.07% from Kimi to Alex, 0.11% from Kimi to Clare, and 0% from Clare to Alex. At token Jaccard &ge; 0.5, the corresponding rates are 6.61%, 2.65%, and 1.36%.</p>
   <p class="note"><img class="kimi-logo" src="assets/kimi-logo.png" alt=""><b>Single-channel retrieval, same encoder:</b> Clare summaries reach 0.3725 nDCG@10 / 0.6454 R@100; Alex claims reach 0.3441 / 0.5588. The longer narrative and the dense visual list are both useful; the compact Kimi channel adds a different kind of evidence.</p>
+    </div>
+  </details>
 </div></section>
 
 <section id="examples"><div class="wrap">
